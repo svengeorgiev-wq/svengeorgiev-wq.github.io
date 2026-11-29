@@ -235,6 +235,14 @@
     <div class="vc-chart dash-skeleton" data-draw="chart" data-source="tage"></div>
   </section>
 
+  <section class="vc-karte" id="stueck-verlauf">
+    <h2 class="vc-h">Verkaufte Stück je Tag</h2>
+    <p class="vc-unter" data-draw="stueck-heute">—</p>
+    <p class="vc-unter">Unterer Teil des Balkens: Bücher ohne Hörbuch (Taschenbuch, Hardcover, eBook aus KDP). Oben drauf: Hörbuch-Stück aus ACX, zusammen die Stück mit Hörbuch. ACX wird nur mittwochs geholt und meldet bis zu 48 Stunden spät, deshalb fehlt das Hörbuch an den letzten Tagen meist noch. Der heutige Tag ist noch unvollständig.</p>
+    <div class="vc-legende" aria-hidden="true"><span><i class="vc-l1"></i>Ohne Hörbuch</span><span><i class="vc-l3"></i>Hörbuch (ACX)</span></div>
+    <div class="vc-chart dash-skeleton" data-draw="stueck-chart" data-source="stueckTage"></div>
+  </section>
+
   <section class="vc-karte" id="buecher">
     <h2 class="vc-h">Bücher</h2>
     <p class="vc-unter">Alle Formate eines Titels zusammen. Rot markiert: Spend liegt über den Tantiemen des Buchs. Klick auf eine Spalte sortiert.</p>
@@ -572,6 +580,27 @@ dash.calc('monate', {
   },
 });
 
+dash.calc('stueckTage', {
+  inputs: ['kdp', 'hoerbuch'],
+  title: 'Verkaufte Stück je Tag, mit und ohne Hörbuch',
+  description: 'Je Tag im gewählten Zeitraum: KDP-Stück (Taschenbuch, Hardcover, eBook) ohne Hörbuch, Hörbuch-Stück aus ACX-Tageswerten und die Summe mit Hörbuch. hbGemeldet ist falsch für Tage nach dem letzten ACX-Tag.',
+  fn: (kdp, hoerbuch) => {
+    const tag = (s, d) => { const x = new Date(s + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10); };
+    const ende = kdp.reduce((m, r) => (r.datum > m ? r.datum : m), '');
+    const n = String(dash.params().tage) === '0' ? Number(ende.slice(8, 10)) : Number(dash.params().tage) || 30;
+    const hb = (Array.isArray(hoerbuch) ? hoerbuch : []).filter((r) => r.art === 'tag');
+    const hbAb = hb.reduce((m, r) => (!m || r.datum < m ? r.datum : m), ''), hbBis = hb.reduce((m, r) => (r.datum > m ? r.datum : m), '');
+    const t = {};
+    for (let i = n - 1; i >= 0; i--) { const d = tag(ende, -i); t[d] = { datum: d, ohne: 0, hb: 0 }; }
+    for (const r of kdp) if (t[r.datum]) t[r.datum].ohne += Number(r.stueck);
+    for (const r of hb) if (t[r.datum]) t[r.datum].hb += Number(r.stueck);
+    return Object.values(t).map((x) => {
+      const gemeldet = Boolean(hbBis) && x.datum >= hbAb && x.datum <= hbBis;
+      return { datum: x.datum, ohne: Math.round(x.ohne), hoerbuch: gemeldet ? Math.round(x.hb) : null, mit: Math.round(x.ohne + (gemeldet ? x.hb : 0)), hbGemeldet: gemeldet, hbBis: hbBis || null };
+    });
+  },
+});
+
 dash.calc('tage', {
   inputs: ['kdp', 'ads'],
   title: 'Tantiemen und Spend je Tag',
@@ -597,6 +626,7 @@ window.vcSort = { feld: 'tantieme', ab: true };
 
 document.querySelectorAll('.vc-l1').forEach((i) => { i.style.background = dash.colors[0]; });
 document.querySelectorAll('.vc-l2').forEach((i) => { i.style.background = dash.colors[1]; });
+document.querySelectorAll('.vc-l3').forEach((i) => { i.style.background = dash.colors[2] || dash.colors[1]; });
 document.querySelectorAll('.vc-r1').forEach((i) => { i.style.background = dash.colors[0]; });
 document.querySelectorAll('.vc-r2').forEach((i) => { i.style.background = dash.colors[2] || dash.colors[1]; });
 
@@ -929,6 +959,81 @@ dash.draw('roi-chart', {
         const z1 = document.createElement('div'); z1.textContent = 'Overall ROI ' + pct(r.gesamt); if (r.gesamt !== null && r.gesamt < 0) z1.className = 'vc-bad';
         const z2 = document.createElement('div'); z2.textContent = 'AMS ROI ' + pct(r.ads);
         const z3 = document.createElement('div'); z3.textContent = 'Ads-Spend ' + window.vcEur.format(r.spend || 0);
+        tip.append(kopf, z1, z2, z3);
+        tip.hidden = false;
+        const [px, py] = d3.pointer(ev, el);
+        tip.style.left = Math.min(Math.max(0, px + 12), el.clientWidth - tip.offsetWidth) + 'px';
+        tip.style.top = Math.max(0, py - 70) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+  },
+});
+
+dash.draw('stueck-heute', (el) => {
+  const d = dash.data('stueckTage');
+  if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+  const r = d.data[d.data.length - 1];
+  const t = (s) => s.slice(8, 10) + '.' + s.slice(5, 7) + '.';
+  el.replaceChildren();
+  const b = (txt) => { const x = document.createElement('b'); x.textContent = txt; x.style.color = 'var(--color-fg)'; x.style.fontWeight = 'var(--cds-font-weight-medium)'; return x; };
+  el.append('Letzter Tag (' + t(r.datum) + '): ', b(window.vcZahl.format(r.ohne) + ' Stück ohne Hörbuch'), ' · ',
+    r.hbGemeldet ? b(window.vcZahl.format(r.mit) + ' Stück mit Hörbuch') : b('mit Hörbuch noch offen'),
+    r.hbGemeldet ? '' : ' (ACX bis ' + (r.hbBis ? t(r.hbBis) : '–') + ')');
+});
+
+dash.draw('stueck-chart', {
+  mount: () => {
+    const tip = document.createElement('div');
+    tip.className = 'vc-tip'; tip.hidden = true;
+    return { tip };
+  },
+  update: (el, made) => {
+    const d = dash.data('stueckTage');
+    if (d.status === 'loading') return;
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    if (d.status !== 'ok') { const p = document.createElement('p'); p.className = 'vc-fehler'; p.textContent = 'Die Stück-Grafik konnte nicht geladen werden.'; el.append(p); return; }
+    const rows = d.data;
+    const W = Math.max(280, el.clientWidth), H = 260, m = { t: 10, r: 8, b: 26, l: 40 };
+    const x = d3.scaleBand().domain(rows.map((r) => r.datum)).range([m.l, W - m.r]).padding(0.25);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.mit) || 1]).nice().range([H - m.b, m.t]);
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Verkaufte Stück je Tag als gestapelte Balken: Bücher ohne Hörbuch unten, Hörbuch oben');
+    svg.append('g').attr('transform', `translate(${m.l},0)`)
+      .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => (Number.isInteger(v) ? window.vcZahl.format(v) : '')))
+      .call((g) => g.select('.domain').remove())
+      .call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+    const schritt = Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor((W - m.l) / 70))));
+    const fmtTag = d3.utcFormat('%d.%m.');
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+      .call(d3.axisBottom(x).tickValues(rows.map((r) => r.datum).filter((_, i) => (rows.length - 1 - i) % schritt === 0)).tickFormat((s) => fmtTag(new Date(s + 'T00:00:00Z'))).tickSizeOuter(0))
+      .call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'))
+      .call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-axis)'));
+    const hbFarbe = dash.colors[2] || dash.colors[1];
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.datum)).attr('width', x.bandwidth())
+      .attr('y', (r) => y(r.ohne)).attr('height', (r) => y(0) - y(r.ohne)).style('fill', dash.colors[0]);
+    svg.append('g').selectAll('rect').data(rows.filter((r) => r.hoerbuch)).join('rect')
+      .attr('x', (r) => x(r.datum)).attr('width', x.bandwidth())
+      .attr('y', (r) => y(r.mit)).attr('height', (r) => y(r.ohne) - y(r.mit)).style('fill', hbFarbe)
+      .style('stroke', 'var(--color-panel)').style('stroke-width', 1);
+    if (rows.length <= 14) {
+      svg.append('g').selectAll('text').data(rows.filter((r) => r.mit > 0)).join('text')
+        .attr('x', (r) => x(r.datum) + x.bandwidth() / 2).attr('y', (r) => y(r.mit) - 4).attr('text-anchor', 'middle')
+        .text((r) => window.vcZahl.format(r.mit));
+    }
+    const tip = made.tip;
+    el.append(tip);
+    const fmtLang = d3.utcFormat('%a, %d.%m.%Y');
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.datum) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b)
+      .style('fill', 'transparent')
+      .on('pointerenter pointermove', (ev, r) => {
+        tip.replaceChildren();
+        const kopf = document.createElement('b'); kopf.textContent = fmtLang(new Date(r.datum + 'T00:00:00Z'));
+        const z1 = document.createElement('div'); z1.textContent = 'Ohne Hörbuch ' + window.vcZahl.format(r.ohne) + ' Stück';
+        const z2 = document.createElement('div'); z2.textContent = r.hbGemeldet ? 'Hörbuch ' + window.vcZahl.format(r.hoerbuch) + ' Stück' : 'Hörbuch noch nicht gemeldet';
+        const z3 = document.createElement('div'); z3.textContent = r.hbGemeldet ? 'Mit Hörbuch ' + window.vcZahl.format(r.mit) + ' Stück' : 'Mit Hörbuch offen';
         tip.append(kopf, z1, z2, z3);
         tip.hidden = false;
         const [px, py] = d3.pointer(ev, el);

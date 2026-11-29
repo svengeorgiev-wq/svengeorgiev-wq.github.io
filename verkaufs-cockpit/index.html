@@ -1137,10 +1137,12 @@ dash.draw('chart', {
       return live.updated;
     } catch (e) { console.warn('Ads live nicht geladen', e); return null; }
   }
+  let geladenSalt = null; // Kennung der geladenen daten.enc (jeder Lauf verschlüsselt mit neuem Salt)
   async function entschluesseln(password, quelle = 'daten.enc') {
     const res = await fetch(quelle, { cache: 'no-store' });
     if (!res.ok) throw new Error('data');
     const blob = await res.json();
+    if (quelle === 'daten.enc') geladenSalt = blob.salt;
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(blob.salt), iterations: blob.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     let plain;
@@ -1163,6 +1165,10 @@ dash.draw('chart', {
       const uhr = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
       $('stand').textContent = 'Stand ' + fmtStand.format(new Date(d.updated)) + ' · KDP bis ' + tag(kdpBis) + ' · Ads bis ' + tag(adsBis)
         + (liveStand ? ' (stündlich, zuletzt ' + uhr.format(new Date(liveStand)) + ' Uhr; heute und gestern vorläufig)' : '');
+      // Älter als 14 Stunden: rot markieren, damit ein ausgefallener Lauf sofort auffällt.
+      const alt = Date.now() - new Date(d.updated).getTime() > 14 * 3600 * 1000;
+      $('stand').style.color = alt ? '#e5534b' : '';
+      if (alt) $('stand').textContent += ' · Achtung: Daten älter als 14 Stunden';
       window.dash.__start({ kdp: d.kdp, ads: d.ads, cover: d.cover || [], historie: d.historie || [], bsr: d.bsr || [], hoerbuch: d.hoerbuch || [] });
     } catch (e) {
       store.clear();
@@ -1172,6 +1178,21 @@ dash.draw('chart', {
   $('lockform').addEventListener('submit', (e) => { e.preventDefault(); const pw = $('pw').value; if (pw) entsperren(pw, false); });
   $('relock').addEventListener('click', () => { store.clear(); location.reload(); });
   const gemerkt = store.get(); if (gemerkt) entsperren(gemerkt, true); else $('pw').focus();
+  // Selbst-Aktualisierung: Ein offener Tab lädt sonst nie neue Läufe (Sven, 29.11.2026). Beim Zurückkehren
+  // in den Tab und alle 10 Minuten prüfen, ob eine neue daten.enc da ist; dann neu laden (Passwort bleibt im Tab).
+  async function aufNeuePruefen() {
+    if (!geladenSalt || $('app').hidden || !store.get()) return;
+    try {
+      const res = await fetch('daten.enc', { cache: 'no-store' });
+      if (!res.ok) return;
+      const blob = await res.json();
+      if (blob.salt && blob.salt !== geladenSalt) location.reload();
+    } catch {}
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aufNeuePruefen(); });
+  window.addEventListener('focus', aufNeuePruefen);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) aufNeuePruefen(); });
+  setInterval(aufNeuePruefen, 10 * 60 * 1000);
 })();
 </script>
 </body>

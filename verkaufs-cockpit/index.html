@@ -1137,12 +1137,35 @@ dash.draw('chart', {
       return live.updated;
     } catch (e) { console.warn('Ads live nicht geladen', e); return null; }
   }
+  // KDP live aus der Chrome-Extension "Verkaufs-Cockpit KDP" (etwa alle 30 Minuten, letzte 14 Tage) über denselben Worker.
+  // Ersetzt die KDP-Tage seines Zeitraums, wenn er neuer ist als der Tageslauf. Fehlt er, bleibt der Tageslauf-Stand.
+  const KDP_LIVE = 'https://verkaufs-cockpit-ads.munichpublishing.workers.dev/kdp.enc';
+  let geladenKdpIv = null;
+  async function kdpLive(password, d) {
+    try {
+      const live = await entschluesseln(password, KDP_LIVE);
+      if (!live || !live.zeilen || !live.von || !(live.updated > (d.kdpStand || d.updated))) return null;
+      const zuBuch = d.asinBuch || {}, titel = live.titel || {};
+      const kurz = (t) => (t || '').split(/\s*[:|]\s*/)[0].trim().slice(0, 60);
+      const buch = (a) => zuBuch[a] || (titel[a] && kurz(titel[a][0])) || 'ohne Verkauf (' + a + ')';
+      const agg = {};
+      for (const z of live.zeilen) {
+        const k = [z.datum, buch(z.asin), z.format, z.markt].join('\u0001');
+        const a = (agg[k] = agg[k] || [0, 0, 0]);
+        a[0] += z.stueck; a[1] += z.tantieme; a[2] += z.kenp;
+      }
+      const neu = Object.entries(agg).map(([k, v]) => { const [datum, b, format, markt] = k.split('\u0001'); return { datum, buch: b, format, markt, stueck: Math.round(v[0] * 100) / 100, tantieme: Math.round(v[1] * 100) / 100, kenp: Math.round(v[2]) }; });
+      d.kdp = d.kdp.filter((r) => r.datum < live.von || r.datum > live.bis).concat(neu).sort((a, b) => a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : 0);
+      return live.updated;
+    } catch (e) { console.warn('KDP live nicht geladen', e); return null; }
+  }
   let geladenSalt = null; // Kennung der geladenen daten.enc (jeder Lauf verschlüsselt mit neuem Salt)
   async function entschluesseln(password, quelle = 'daten.enc') {
     const res = await fetch(quelle, { cache: 'no-store' });
     if (!res.ok) throw new Error('data');
     const blob = await res.json();
     if (quelle === 'daten.enc') geladenSalt = blob.salt;
+    if (quelle === KDP_LIVE) geladenKdpIv = blob.iv;
     const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(blob.salt), iterations: blob.iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     let plain;
@@ -1158,15 +1181,17 @@ dash.draw('chart', {
     try {
       const d = await entschluesseln(pw);
       store.set(pw);
-      const liveStand = await adsLive(pw, d);
+      const [liveStand, kdpStand] = await Promise.all([adsLive(pw, d), kdpLive(pw, d)]);
       $('lock').hidden = true; $('app').hidden = false; $('pw').value = '';
       const kdpBis = d.kdp.reduce((m, r) => (r.datum > m ? r.datum : m), ''), adsBis = d.ads.reduce((m, r) => (r.datum > m ? r.datum : m), '');
       const tag = (s) => s ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' : '–';
       const uhr = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
-      $('stand').textContent = 'Stand ' + fmtStand.format(new Date(d.updated)) + ' · KDP bis ' + tag(kdpBis) + ' · Ads bis ' + tag(adsBis)
+      $('stand').textContent = 'Stand ' + fmtStand.format(new Date(d.updated)) + ' · KDP bis ' + tag(kdpBis)
+        + (kdpStand ? ' (live, zuletzt ' + uhr.format(new Date(kdpStand)) + ' Uhr)' : '') + ' · Ads bis ' + tag(adsBis)
         + (liveStand ? ' (stündlich, zuletzt ' + uhr.format(new Date(liveStand)) + ' Uhr; heute und gestern vorläufig)' : '');
-      // Älter als 14 Stunden: rot markieren, damit ein ausgefallener Lauf sofort auffällt.
-      const alt = Date.now() - new Date(d.updated).getTime() > 14 * 3600 * 1000;
+      // Älter als 14 Stunden: rot markieren, damit ein ausgefallener Lauf sofort auffällt (KDP live zählt als frisch).
+      const neuester = [d.updated, kdpStand].filter(Boolean).sort().at(-1);
+      const alt = Date.now() - new Date(neuester).getTime() > 14 * 3600 * 1000;
       $('stand').style.color = alt ? '#e5534b' : '';
       if (alt) $('stand').textContent += ' · Achtung: Daten älter als 14 Stunden';
       window.dash.__start({ kdp: d.kdp, ads: d.ads, cover: d.cover || [], historie: d.historie || [], bsr: d.bsr || [], hoerbuch: d.hoerbuch || [] });
@@ -1186,7 +1211,10 @@ dash.draw('chart', {
       const res = await fetch('daten.enc', { cache: 'no-store' });
       if (!res.ok) return;
       const blob = await res.json();
-      if (blob.salt && blob.salt !== geladenSalt) location.reload();
+      if (blob.salt && blob.salt !== geladenSalt) { location.reload(); return; }
+      // neuer KDP-Stand der Extension: ebenfalls neu laden
+      const k = await fetch(KDP_LIVE, { cache: 'no-store' });
+      if (k.ok) { const kb = await k.json(); if (kb.iv && geladenKdpIv && kb.iv !== geladenKdpIv) location.reload(); }
     } catch {}
   }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aufNeuePruefen(); });

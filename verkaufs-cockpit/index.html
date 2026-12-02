@@ -238,8 +238,7 @@
   <section class="vc-karte" id="stueck-verlauf">
     <h2 class="vc-h">Verkaufte Stück je Tag</h2>
     <p class="vc-unter" data-draw="stueck-heute">—</p>
-    <p class="vc-unter">Unterer Teil des Balkens: Bücher ohne Hörbuch (Taschenbuch, Hardcover, eBook aus KDP). Oben drauf: Hörbuch-Stück aus ACX, zusammen die Stück mit Hörbuch. ACX wird nur mittwochs geholt und meldet bis zu 48 Stunden spät, deshalb fehlt das Hörbuch an den letzten Tagen meist noch. Der heutige Tag ist noch unvollständig.</p>
-    <div class="vc-legende" aria-hidden="true"><span><i class="vc-l1"></i>Ohne Hörbuch</span><span><i class="vc-l3"></i>Hörbuch (ACX)</span></div>
+    <p class="vc-unter">Jede Farbe ist ein Buch (alle Formate aus KDP zusammen, die meistverkauften unten). Die neun stärksten Bücher im Zeitraum haben eigene Farben, der Rest steht grau als „Weitere Bücher“. Oben drauf: Hörbuch-Stück aus ACX. Fahr mit der Maus über einen Tag, dann siehst du jedes verkaufte Buch. ACX wird nur mittwochs geholt und meldet bis zu 48 Stunden spät, deshalb fehlt das Hörbuch an den letzten Tagen meist noch. Der heutige Tag ist noch unvollständig.</p>
     <div class="vc-chart dash-skeleton" data-draw="stueck-chart" data-source="stueckTage"></div>
   </section>
 
@@ -591,12 +590,12 @@ dash.calc('stueckTage', {
     const hb = (Array.isArray(hoerbuch) ? hoerbuch : []).filter((r) => r.art === 'tag');
     const hbAb = hb.reduce((m, r) => (!m || r.datum < m ? r.datum : m), ''), hbBis = hb.reduce((m, r) => (r.datum > m ? r.datum : m), '');
     const t = {};
-    for (let i = n - 1; i >= 0; i--) { const d = tag(ende, -i); t[d] = { datum: d, ohne: 0, hb: 0 }; }
-    for (const r of kdp) if (t[r.datum]) t[r.datum].ohne += Number(r.stueck);
+    for (let i = n - 1; i >= 0; i--) { const d = tag(ende, -i); t[d] = { datum: d, ohne: 0, hb: 0, buecher: {} }; }
+    for (const r of kdp) if (t[r.datum]) { const n2 = Number(r.stueck); t[r.datum].ohne += n2; if (n2) t[r.datum].buecher[r.buch] = (t[r.datum].buecher[r.buch] || 0) + n2; }
     for (const r of hb) if (t[r.datum]) t[r.datum].hb += Number(r.stueck);
     return Object.values(t).map((x) => {
       const gemeldet = Boolean(hbBis) && x.datum >= hbAb && x.datum <= hbBis;
-      return { datum: x.datum, ohne: Math.round(x.ohne), hoerbuch: gemeldet ? Math.round(x.hb) : null, mit: Math.round(x.ohne + (gemeldet ? x.hb : 0)), hbGemeldet: gemeldet, hbBis: hbBis || null };
+      return { datum: x.datum, buecher: x.buecher, ohne: Math.round(x.ohne), hoerbuch: gemeldet ? Math.round(x.hb) : null, mit: Math.round(x.ohne + (gemeldet ? x.hb : 0)), hbGemeldet: gemeldet, hbBis: hbBis || null };
     });
   },
 });
@@ -1009,14 +1008,35 @@ dash.draw('stueck-chart', {
       .call(d3.axisBottom(x).tickValues(rows.map((r) => r.datum).filter((_, i) => (rows.length - 1 - i) % schritt === 0)).tickFormat((s) => fmtTag(new Date(s + 'T00:00:00Z'))).tickSizeOuter(0))
       .call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'))
       .call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-axis)'));
-    const hbFarbe = dash.colors[2] || dash.colors[1];
-    svg.append('g').selectAll('rect').data(rows).join('rect')
-      .attr('x', (r) => x(r.datum)).attr('width', x.bandwidth())
-      .attr('y', (r) => y(r.ohne)).attr('height', (r) => y(0) - y(r.ohne)).style('fill', dash.colors[0]);
-    svg.append('g').selectAll('rect').data(rows.filter((r) => r.hoerbuch)).join('rect')
-      .attr('x', (r) => x(r.datum)).attr('width', x.bandwidth())
-      .attr('y', (r) => y(r.mit)).attr('height', (r) => y(r.ohne) - y(r.mit)).style('fill', hbFarbe)
-      .style('stroke', 'var(--color-panel)').style('stroke-width', 1);
+    // Farbe je Buch: die neun meistverkauften Bücher im Zeitraum eigene Farbe, Rest grau, Hörbuch oben drauf
+    const PAL = ['#4e79a7', '#f28e2b', '#59a14f', '#e15759', '#b07aa1', '#76b7b2', '#edc948', '#ff9da7', '#9c755f'];
+    const WEITERE = '#b9b4ab', HB = 'var(--color-fg-muted)';
+    const summe = {};
+    for (const r of rows) for (const [k, v] of Object.entries(r.buecher || {})) summe[k] = (summe[k] || 0) + v;
+    const rang = Object.keys(summe).sort((a, b) => summe[b] - summe[a] || a.localeCompare(b));
+    const top = rang.length === PAL.length + 1 ? rang : rang.slice(0, PAL.length);
+    const farbe = (k) => { const i = top.indexOf(k); return i < 0 ? WEITERE : (PAL[i] || WEITERE); };
+    const kurz = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
+    // Legende über der Grafik
+    const leg = document.createElement('div'); leg.className = 'vc-legende'; leg.setAttribute('aria-hidden', 'true');
+    const eintrag = (txt, f, titel) => { const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = f; sp.append(i, txt); if (titel) sp.title = titel; leg.append(sp); };
+    for (const k of top) eintrag(kurz(k, 50) + ' (' + window.vcZahl.format(Math.round(summe[k])) + ')', farbe(k), k);
+    if (rang.length > top.length) eintrag('Weitere Bücher (' + (rang.length - top.length) + ')', WEITERE, rang.slice(top.length).join('\n'));
+    eintrag('Hörbuch (ACX)', HB);
+    el.insertBefore(leg, svg.node());
+    // gestapelte Segmente: meistverkauftes Buch unten
+    const seg = [];
+    for (const r of rows) {
+      let y0 = 0, weitere = 0;
+      for (const k of top) { const v = (r.buecher || {})[k] || 0; if (v) { seg.push({ datum: r.datum, a: y0, b: y0 + v, f: farbe(k) }); y0 += v; } }
+      for (const [k, v] of Object.entries(r.buecher || {})) if (!top.includes(k)) weitere += v;
+      if (weitere) { seg.push({ datum: r.datum, a: y0, b: y0 + weitere, f: WEITERE }); y0 += weitere; }
+      if (r.hoerbuch) seg.push({ datum: r.datum, a: y0, b: y0 + r.hoerbuch, f: HB });
+    }
+    svg.append('g').selectAll('rect').data(seg).join('rect')
+      .attr('x', (s) => x(s.datum)).attr('width', x.bandwidth())
+      .attr('y', (s) => y(s.b)).attr('height', (s) => Math.max(0, y(s.a) - y(s.b))).style('fill', (s) => s.f)
+      .style('stroke', 'var(--color-panel)').style('stroke-width', rows.length > 45 ? 0.5 : 1);
     if (rows.length <= 14) {
       svg.append('g').selectAll('text').data(rows.filter((r) => r.mit > 0)).join('text')
         .attr('x', (r) => x(r.datum) + x.bandwidth() / 2).attr('y', (r) => y(r.mit) - 4).attr('text-anchor', 'middle')
@@ -1025,20 +1045,30 @@ dash.draw('stueck-chart', {
     const tip = made.tip;
     el.append(tip);
     const fmtLang = d3.utcFormat('%a, %d.%m.%Y');
+    const zeile = (name, wert, f, fett) => {
+      const z = document.createElement('div'); z.style.display = 'flex'; z.style.alignItems = 'center'; z.style.gap = '8px';
+      if (f) { const i = document.createElement('i'); i.style.cssText = 'display:inline-block;width:10px;height:10px;border-radius:2px;flex:none;background:' + f; z.append(i); }
+      const n = document.createElement(fett ? 'b' : 'span'); n.textContent = name; n.style.flex = '1';
+      const w = document.createElement(fett ? 'b' : 'span'); w.textContent = wert; w.style.marginLeft = '16px';
+      z.append(n, w); return z;
+    };
     svg.append('g').selectAll('rect').data(rows).join('rect')
       .attr('x', (r) => x(r.datum) - (x.step() - x.bandwidth()) / 2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b)
       .style('fill', 'transparent')
       .on('pointerenter pointermove', (ev, r) => {
         tip.replaceChildren();
-        const kopf = document.createElement('b'); kopf.textContent = fmtLang(new Date(r.datum + 'T00:00:00Z'));
-        const z1 = document.createElement('div'); z1.textContent = 'Ohne Hörbuch ' + window.vcZahl.format(r.ohne) + ' Stück';
-        const z2 = document.createElement('div'); z2.textContent = r.hbGemeldet ? 'Hörbuch ' + window.vcZahl.format(r.hoerbuch) + ' Stück' : 'Hörbuch noch nicht gemeldet';
-        const z3 = document.createElement('div'); z3.textContent = r.hbGemeldet ? 'Mit Hörbuch ' + window.vcZahl.format(r.mit) + ' Stück' : 'Mit Hörbuch offen';
-        tip.append(kopf, z1, z2, z3);
+        const kopf = document.createElement('b'); kopf.textContent = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(r.datum + 'T00:00:00Z').getUTCDay()] + ', ' + d3.utcFormat('%d.%m.%Y')(new Date(r.datum + 'T00:00:00Z'));
+        tip.append(kopf, zeile('Stück gesamt' + (r.hbGemeldet ? ' mit Hörbuch' : ''), window.vcZahl.format(r.mit), null, true));
+        const hr = document.createElement('div'); hr.style.cssText = 'border-top:1px solid var(--cds-border);margin:4px 0'; tip.append(hr);
+        const liste = Object.entries(r.buecher || {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+        if (!liste.length) { const z = document.createElement('div'); z.textContent = 'Kein Buch verkauft'; tip.append(z); }
+        for (const [k, v] of liste) tip.append(zeile(kurz(k, 60), window.vcZahl.format(Math.round(v)), farbe(k)));
+        tip.append(r.hbGemeldet ? zeile('Hörbuch (ACX)', window.vcZahl.format(r.hoerbuch), HB) : zeile('Hörbuch noch nicht gemeldet', '–', HB));
         tip.hidden = false;
         const [px, py] = d3.pointer(ev, el);
-        tip.style.left = Math.min(Math.max(0, px + 12), el.clientWidth - tip.offsetWidth) + 'px';
-        tip.style.top = Math.max(0, py - 70) + 'px';
+        const links = px + 16 + tip.offsetWidth > el.clientWidth ? px - 16 - tip.offsetWidth : px + 16;
+        tip.style.left = Math.max(0, links) + 'px';
+        tip.style.top = Math.max(0, Math.min(py - 40, el.clientHeight - tip.offsetHeight)) + 'px';
       })
       .on('pointerleave', () => { tip.hidden = true; });
   },

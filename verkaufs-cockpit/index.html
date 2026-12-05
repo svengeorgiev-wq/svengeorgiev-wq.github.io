@@ -1115,7 +1115,19 @@ dash.draw('chart', {
     const linie = d3.line().x((r) => x(r.datum) + x.bandwidth() / 2).y((r) => y(r.spend));
     svg.append('path').datum(rows).attr('d', linie).style('fill', 'none').style('stroke', dash.colors[1]).style('stroke-width', 2);
     svg.append('g').selectAll('circle').data(rows).join('circle')
-      .attr('cx', (r) => x(r.datum) + x.bandwidth() / 2).attr('cy', (r) => y(r.spend)).attr('r', rows.length > 31 ? 0 : 2.5).style('fill', dash.colors[1]);
+      .attr('cx', (r) => x(r.datum) + x.bandwidth() / 2).attr('cy', (r) => y(r.spend)).attr('r', rows.length > 31 ? 0 : rows.length <= 14 ? 4 : 2.5).style('fill', dash.colors[1]);
+    // Kurze Zeiträume (z. B. Heute): Linie fehlt oder ist zu kurz, darum Spend zusätzlich als Querstrich über den Balken, bei einem Tag mit Wert
+    if (rows.length <= 14) {
+      svg.append('g').selectAll('line').data(rows.filter((r) => r.spend > 0)).join('line')
+        .attr('x1', (r) => x(r.datum)).attr('x2', (r) => x(r.datum) + x.bandwidth())
+        .attr('y1', (r) => y(r.spend)).attr('y2', (r) => y(r.spend))
+        .style('stroke', dash.colors[1]).style('stroke-width', 3).style('stroke-linecap', 'round');
+      if (rows.length === 1 && rows[0].spend > 0) {
+        svg.append('text').attr('x', x(rows[0].datum) + x.bandwidth() - 6).attr('y', y(rows[0].spend) - 7)
+          .attr('text-anchor', 'end').style('fill', dash.colors[1]).style('font-size', '12px').style('font-weight', '600')
+          .text('Ads-Spend ' + window.vcEur.format(rows[0].spend));
+      }
+    }
     const tip = made.tip;
     el.append(tip);
     const fmtLang = d3.utcFormat('%a, %d.%m.%Y');

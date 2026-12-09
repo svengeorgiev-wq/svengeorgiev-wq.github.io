@@ -9,7 +9,7 @@
   const DAY_WORDS = { 1: "einen Tag", 2: "zwei Tage", 3: "drei Tage", 5: "fünf Tage", 7: "sieben Tage" };
   const FREI = typeof window.ADHS_FREI === "string" && window.ADHS_FREI.length > 0;
   const FREI_TAGE = 7;
-  const FREI_LINK = "https://funnel-sprung.munichpublishing.workers.dev/tolino/app-";
+  const FREI_LINK = "https://funnel-sprung.munichpublishing.workers.dev/" + (window.ADHS_FREI === "tolino" ? "tolino" : "buch") + "/app-";
   const DEFAULT_STATE = { version: 1, activeDay: 1, entries: {}, supportEntries: {}, startedAt: null };
   const main = document.querySelector("#mainContent");
   const sidebarProgress = document.querySelector("#sidebarProgress");

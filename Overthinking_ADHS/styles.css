@@ -646,3 +646,11 @@ input[type="range"] { width: 100%; accent-color: var(--week-color); }
 .reminder-day { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.045); color: #eef3ff; cursor: pointer; }
 .reminder-day:hover { background: rgba(255,255,255,.085); }
 .reminder-day.is-active { border-color: var(--week-color, #7fd1c7); background: color-mix(in srgb, var(--week-color, #7fd1c7) 22%, transparent); }
+
+/* Freemium tolino 09.12.2026 */
+.frei-karte{margin-top:18px;border:1px solid rgba(255,176,0,.45)}
+.frei-karte h2{margin:6px 0 10px}
+.frei-karte .button{margin-top:8px}
+.frei-karte__klein{margin-top:12px;font-size:14px;opacity:.75}
+.frei-wege{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.audio-card--zu{opacity:.62}

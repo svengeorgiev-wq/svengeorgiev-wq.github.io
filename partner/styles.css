@@ -1,0 +1,55 @@
+@font-face{font-family:Atk;src:url(assets/atk400.woff);font-display:swap}
+@font-face{font-family:Atk;font-weight:700;src:url(assets/atk700.woff);font-display:swap}
+@font-face{font-family:Lora;src:url(assets/lora400.woff);font-display:swap}
+@font-face{font-family:Lora;font-style:italic;src:url(assets/lora400i.woff);font-display:swap}
+/* Buchlook: weiss, helle Kreise, eckige hellgraue Flaechen, feine Linien. --akzent beim fertigen Cover anpassen. */
+:root{--tinte:#1d1d1d;--grau:#595959;--kreis:#e2e2e2;--flaeche:#efefef;--linie:#c9c9c9;--akzent:#1f5c57}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:640px;padding:0 22px 120px;background:#fff;color:var(--tinte);font:17px/1.5 Atk,Arial,sans-serif}
+p{margin:0}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
+.kopf{position:relative;padding-top:34px}
+.kopf:before{content:"";position:absolute;left:-14px;top:14px;width:112px;height:112px;border-radius:50%;background:var(--kreis);z-index:-1}
+.buch{font-size:15px;color:#444;display:flex;align-items:center;gap:8px}
+.hoerer{width:19px;height:19px;flex:none}
+.hoerer path{fill:none;stroke:var(--tinte);stroke-width:2}
+.hoerer rect{fill:var(--tinte)}
+h1{font-size:29px;line-height:1.2;margin:10px 0 14px}
+.text{font-family:Lora,Georgia,serif;font-size:17px}
+.frei{display:block;margin:16px 0 10px;padding:15px 16px;background:var(--akzent);color:#fff;font-weight:700;font-size:18px;text-align:center;text-decoration:none;border-radius:3px}
+.klein{font-size:15px;color:var(--grau)}
+.suche{display:block;margin:26px 0 6px}
+.suche span{display:block;font-weight:700;margin-bottom:6px}
+.suche input{width:100%;padding:12px 14px;border:1px solid #8a8a8a;border-radius:3px;background:#fff;font-size:17px;-webkit-appearance:none}
+.leer{padding:18px 0;font-family:Lora,Georgia,serif}
+h2{font-size:21px;line-height:1.25;margin:34px 0 10px}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid var(--linie)}
+li{border-bottom:1px solid var(--linie);scroll-margin-top:12px}
+.zeile{display:flex;align-items:center;gap:13px;width:100%;min-height:60px;padding:9px 0;border:0;background:none;text-align:left;cursor:pointer}
+.nr{flex:none;width:36px;height:36px;border-radius:50%;background:var(--kreis);display:grid;place-items:center;font-weight:700;font-size:15px}
+.satz{flex:1;font-family:Lora,Georgia,serif;font-size:17px;line-height:1.35}
+.zeichen{flex:none;width:40px;height:40px;display:grid;place-items:center}
+.zeichen svg,#sp-knopf svg{width:24px;height:24px;fill:currentColor}
+.zeichen{color:var(--akzent)}
+.zu .zeichen{color:#767676}
+.auf{padding:2px 0 18px 49px}
+.auf .teile{background:var(--flaeche);padding:14px 16px;font-size:16px;color:#4a4a4a}
+.auf .teile:has(.jetzt) p:not(.jetzt),.auf .teile:has(.jetzt) p:not(.jetzt) b{color:#666}
+.auf .teile p+p{margin-top:9px}
+.auf .teile b{color:var(--tinte)}
+.auf .teile .jetzt{color:var(--tinte)}
+.auf .klein{margin-top:10px}
+footer{margin-top:44px;font-size:14px;color:var(--grau)}
+footer p+p{margin-top:10px}
+#spieler{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:10px max(16px,calc(50vw - 300px)) calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--linie)}
+#sp-knopf{flex:none;width:50px;height:50px;border:0;border-radius:50%;background:var(--akzent);color:#fff;display:grid;place-items:center;cursor:pointer}
+.sp-mitte{flex:1;min-width:0}
+#sp-titel{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sp-zeit{width:100%;margin:4px 0 0;accent-color:var(--akzent);height:22px}
+#sp-rest{font-size:14px;color:var(--grau);min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:350px){h1{font-size:25px}.auf{padding-left:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

@@ -1212,3 +1212,9 @@ h1[tabindex="-1"]:focus-visible {
 @media (display-mode: standalone) {
   .app-header { padding-top: max(1rem, env(safe-area-inset-top)); }
 }
+
+/* Freemium 14.12.2026 */
+.hero + .frei-card { margin-top: 18px; }
+.frei-card .button { display: inline-flex; margin-top: 12px; text-decoration: none; }
+.audio-item--zu .audio-day-button { opacity: .55; }
+.frei-link { display: inline-block; padding: 10px 0; font-weight: 700; color: inherit; }

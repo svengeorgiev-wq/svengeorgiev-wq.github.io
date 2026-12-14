@@ -20,7 +20,7 @@ const PROGRAM_DAY_COUNT = 21;
 const MARKERS = Object.freeze({
   done: { symbol: "✓", label: "gemacht" },
   tried: { symbol: "○", label: "versucht" },
-  skipped: { symbol: "×", label: "ausgelassen" }
+  skipped: { symbol: "–", label: "ausgelassen" }
 });
 const DEFAULT_STATE = Object.freeze({
   currentDay: 0,
@@ -29,6 +29,11 @@ const DEFAULT_STATE = Object.freeze({
   minimal: { date: "", enabled: false },
   energyByDay: {}
 });
+
+const FREI_KEY = "fokus-21-frei";
+const FREI_BIS_TAG = 7;
+const FREI_LINK = "https://funnel-sprung.munichpublishing.workers.dev/frauen/app-";
+const FREI = readFreiMode();
 
 let state = loadState();
 let activeView = readInitialView();
@@ -115,7 +120,64 @@ function renderAll() {
   renderEmergency();
 }
 
+function readFreiMode() {
+  let kennung = "";
+  try {
+    const params = new URL(location.href).searchParams;
+    const wert = params.get("frei") || "";
+    if (params.get("zugang") === "voll") {
+      localStorage.setItem(FREI_KEY, "voll");
+      return false;
+    }
+    if (localStorage.getItem(FREI_KEY) === "voll") return false;
+    if (/^[a-z0-9-]{1,40}$/.test(wert)) kennung = wert;
+    if (kennung) localStorage.setItem(FREI_KEY, kennung);
+    else kennung = localStorage.getItem(FREI_KEY) || "";
+  } catch {}
+  return Boolean(kennung);
+}
+
+function renderFreiCard(ort, titel) {
+  return `
+    <section class="card card--gold frei-card">
+      <p class="eyebrow">Mit deiner E-Mail freischalten</p>
+      <h2>${escapeHtml(titel)}</h2>
+      <p>Frei sind der Notfall-Guide und die Audios zu Tag 0 bis 7. Mit deiner E-Mail öffnest du den Rest: alle 21 Tage mit Timer und Fortschritt und alle 22 Audios. Ohne Abo.</p>
+      <a class="button button--primary" href="${FREI_LINK}${ort}">Zugang anfordern</a>
+      <p class="quiet-note">Schon bestätigt? Öffne die App noch einmal über den Knopf auf der Danke-Seite.</p>
+    </section>
+  `;
+}
+
+function renderFreiToday() {
+  const guideTimer = timer.mode === "guide";
+  els.today.innerHTML = `
+    <article class="hero">
+      <p class="eyebrow">Für dich geöffnet</p>
+      <h1 id="todayHeading" tabindex="-1">Notfall-Guide und die erste Woche</h1>
+      <p class="hero-copy">Wenn gerade nichts geht, nimm den Notfall-Guide. Wenn Lesen zu viel ist, hör dir einen Tag an, jeweils rund zwei Minuten.</p>
+    </article>
+    <div class="content-grid">
+      ${guideTimer ? renderTimerCard(getDay(0)) : ""}
+      <section class="card">
+        <h2>Was brauchst du gerade?</h2>
+        <div class="button-row button-row--start">
+          <button class="button button--primary" type="button" data-nav="emergency">Zum Notfall-Guide</button>
+          <button class="button button--secondary" type="button" data-nav="audios">Audios Tag 0 bis 7</button>
+        </div>
+      </section>
+      ${renderFreiCard("start", "Alle 21 Tage mit Timer und Fortschritt")}
+    </div>
+  `;
+  bindTimerControls();
+  paintTimer();
+}
+
 function renderToday() {
+  if (FREI) {
+    renderFreiToday();
+    return;
+  }
   const day = getDay(state.currentDay);
   const phase = getPhase(day.phase);
   const marker = state.markers[String(day.day)] || "";
@@ -275,6 +337,17 @@ function renderMarkerCard(day, marker) {
 }
 
 function renderDays() {
+  if (FREI) {
+    els.days.innerHTML = `
+      <article class="hero">
+        <p class="eyebrow">Die Landkarte aus dem Buch</p>
+        <h1 id="daysHeading" tabindex="-1">Deine 21 Tage</h1>
+        <p class="hero-copy">Im Buch kannst du sofort mit jedem Tag anfangen. In der App kommen Timer, Erinnerung und deine Zeichen dazu.</p>
+      </article>
+      ${renderFreiCard("tage", "Die 21 Tage in der App")}
+    `;
+    return;
+  }
   const markedProgramDays = Object.entries(state.markers).filter(([day, marker]) => Number(day) >= 1 && Number(day) <= 21 && MARKERS[marker]).length;
   const setupMarker = state.markers["0"] || "";
 
@@ -357,14 +430,14 @@ function renderAudios() {
       <p class="hero-copy"><strong>Diese Audio-Snacks sind keine Hörversion des Buches.</strong> Sie erklären nicht das ganze Kapitel, sondern helfen dir in etwa zwei Minuten beim Einstieg in den jeweiligen Tag. Das Buch bleibt für das Warum da, das Workbook für deine persönlichen Ergebnisse.</p>
     </article>
 
-    <section class="card audio-offline-card">
+    ${FREI ? renderFreiCard("audios", "Die Audios zu Tag 8 bis 21") : `<section class="card audio-offline-card">
       <div>
         <p class="eyebrow">Optional · ungefähr 38 MB</p>
         <h2>Audios offline bereithalten</h2>
         <p>Lade alle 22 Snacks einmal auf dieses Gerät. Am besten im WLAN. Die App funktioniert auch ohne diesen Download.</p>
       </div>
       <button class="button button--secondary" id="offlineAudiosButton" type="button">Alle offline speichern</button>
-    </section>
+    </section>`}
 
     <div class="audio-phase-list">
       ${phases.map((phase) => {
@@ -395,6 +468,19 @@ function renderAudios() {
 
 function renderAudioListItem(audio) {
   const number = String(audio.number).padStart(2, "0");
+  if (FREI) {
+    const offen = Number(audio.number) <= FREI_BIS_TAG;
+    return `
+    <article class="audio-item audio-item--player ${offen ? "" : "audio-item--zu"}">
+      <span class="audio-day-button" aria-hidden="true">${number}</span>
+      <div>
+        <strong>${escapeHtml(audio.title)}</strong>
+        <small>${escapeHtml(audio.assignment)} · Audio-Thema: ${escapeHtml(audio.topic)} · ${escapeHtml(audio.duration)}</small>
+        ${offen ? `<audio class="audio-player" controls preload="metadata" src="${escapeHtml(audio.src)}">Dein Browser kann dieses Audio nicht abspielen.</audio>` : `<a class="frei-link" href="${FREI_LINK}tag">Zugang anfordern</a>`}
+      </div>
+    </article>
+  `;
+  }
   return `
     <article class="audio-item audio-item--player">
       <button class="audio-day-button" type="button" data-open-day="${audio.number}" aria-label="${escapeHtml(audio.assignment)} öffnen">${number}</button>

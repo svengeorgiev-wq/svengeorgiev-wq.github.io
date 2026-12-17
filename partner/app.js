@@ -83,11 +83,11 @@
   });
 
   $("#suche").addEventListener("input", (e) => {
-    const w = e.target.value.trim().toLowerCase();
+    const w = e.target.value.trim().toLowerCase().replace(/['‘`´]/g, "’");
     const n = /^\d+$/.test(w) ? Number(w) : 0;
     let treffer = 0;
     for (const m of MOMENTE) {
-      const ja = !w || (n ? m.nr === n : `${m.titel} ${BEREICHE[m.b - 1]} ${m.teile.map((t) => t.k + " " + t.t).join(" ")}`.toLowerCase().includes(w));
+      const ja = !w || (n ? m.nr === n : `${m.titel} ${BEREICHE[m.b - 1]} ${m.teile.map((t) => t.k + " " + t.t).join(" ")} ${m.w.join(" ")}`.toLowerCase().includes(w));
       $(`#m${m.nr}`).hidden = !ja;
       treffer += ja;
     }

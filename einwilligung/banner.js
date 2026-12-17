@@ -1,5 +1,6 @@
 // Cookie-Banner fuer munichpublishing.de (17.12.2026): Google Analytics und Meta-Pixel laden erst nach "Erlauben".
-// Auswahl im localStorage mp_einwilligung, Widerruf ueber "Cookie-Einstellungen" neben dem Datenschutz-Link.
+// Auswahl im localStorage mp_einwilligung, Widerruf ueber "Cookie-Einstellungen" neben dem Datenschutz-Link, ohne solchen Link unten auf der Seite.
+// <script ... data-nur-google> laedt nach Zustimmung nur Google Analytics (Seiten, die nie ein Meta-Pixel hatten).
 (function () {
   var CSS = `
 .mpc { position:fixed; left:0; right:0; bottom:0; z-index:9999; background:#fff; color:#14213d; font:14px/1.4 Arial,sans-serif; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); box-shadow:0 -4px 18px rgba(0,0,0,.35); max-height:85vh; overflow:auto }
@@ -14,7 +15,7 @@
 .mpc button:focus-visible { outline:3px solid #ffbf00; outline-offset:2px }
 @media (max-width:700px) { .mpc .in { gap:8px } .mpc p { flex-basis:100% } .mpc .kn { flex:1 1 100% } }
 `;
-  var K = 'mp_einwilligung', box, geladen = false;
+  var K = 'mp_einwilligung', box, geladen = false, nurGoogle = !!(document.currentScript && document.currentScript.hasAttribute('data-nur-google'));
   function lies() { try { return localStorage.getItem(K); } catch (e) { return null; } }
   function merk(v) { try { localStorage.setItem(K, v); } catch (e) {} }
   function skript(u) { var s = document.createElement('script'); s.async = true; s.src = u; document.head.appendChild(s); }
@@ -24,6 +25,7 @@
     window.gtag = function () { dataLayer.push(arguments); };
     gtag('js', new Date()); gtag('config', 'G-6FR5EV6DQ6');
     skript('https://www.googletagmanager.com/gtag/js?id=G-6FR5EV6DQ6');
+    if (nurGoogle) return;
     var n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
     window._fbq = n; n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
     skript('https://connect.facebook.net/en_US/fbevents.js');
@@ -61,10 +63,14 @@
     document.body.appendChild(box);
     var d = document.querySelectorAll('a[href*="munichpublishing.de/Datenschutz"]'), z = null;
     for (var i = 0; i < d.length; i++) if (!box.contains(d[i])) z = d[i];
+    var a = document.createElement('a'); a.href = '#'; a.textContent = 'Cookie-Einstellungen';
+    a.addEventListener('click', function (e) { e.preventDefault(); zeigen(); });
     if (z) {
-      var a = document.createElement('a'); a.href = '#'; a.className = z.className; a.textContent = 'Cookie-Einstellungen';
-      a.addEventListener('click', function (e) { e.preventDefault(); zeigen(); });
+      a.className = z.className;
       z.parentNode.insertBefore(a, z.nextSibling); z.parentNode.insertBefore(document.createTextNode(' | '), a);
+    } else {
+      var f = document.createElement('p'); f.style.cssText = 'margin:0;padding:12px 16px;text-align:center;font:14px Arial,sans-serif;background:#fff';
+      a.style.cssText = 'color:#14213d;text-decoration:underline'; f.appendChild(a); document.body.appendChild(f);
     }
     if (!lies()) zeigen();
   }

@@ -1,13 +1,13 @@
 "use strict";
 
-const CACHE = "strick-schal-v1.0.0";
+const CACHE = "strick-schal-v1.0.1";
 const SHELL = [
   "./",
   "./index.html",
   "./styles.css?v=1",
   "./data.js?v=1",
   "./anschlagen.js?v=1",
-  "./app.js?v=1",
+  "./app.js?v=2",
   "./manifest.webmanifest?v=1",
   "./assets/cover-240.webp",
   "./icons/favicon-64.png",

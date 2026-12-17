@@ -231,7 +231,7 @@ function ansichtQuellen() {
   return `<article class="seite"><p class="eyebrow">Zum Nachschlagen</p><h1>Quellen und Bildnachweis</h1>
     <p>Die Anleitungen sind eigenständig formuliert. Für grundlegende Techniken und die fachliche Gegenprüfung wurden folgende öffentlich zugängliche Erläuterungen herangezogen (Abruf: September 2026).</p>
     <ul class="quellen">${R.quellen.map((q) => `<li><b>${esc(q.titel)}</b><br><small>${q.links.map(esc).join("<br>")}</small></li>`).join("")}</ul>
-    <h2>Bildnachweis</h2><p>Fotografische Abbildungen und Weihnachtsschmuck: KI-generiert für dieses Buch. Die Abbildungen aus den aufgeführten Quellen wurden nicht übernommen.</p></article>`;
+    <h2>Bildnachweis</h2><p>Die Abbildungen aus den aufgeführten Quellen wurden nicht übernommen.</p></article>`;
 }
 
 /* ---------- Router ---------- */

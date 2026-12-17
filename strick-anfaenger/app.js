@@ -241,7 +241,6 @@
   function vInfo() {
     return `<h1>Über die App</h1><p>Die kostenlose Begleit-App zu „Stricken für Anfänger: Dein erster Schal in 30 Abenden“ von Munich Publishing. Alle Reihen, Maschenzahlen und Checks stammen aus dem Buch und sind Masche für Masche nachgerechnet.</p>
       <h2>Datenschutz</h2><p>Ohne Account, keine E-Mail, keine Cloud. Dein Stand bleibt in diesem Browser auf deinem Gerät.</p>
-      <h2>Bildnachweis</h2><p>Fotografische Abbildungen: KI-generiert für dieses Buch.</p>
       <p>Fragen zum Buch oder zur App: <a href="mailto:info@munichpublishing.de">info@munichpublishing.de</a></p>
       <p><a href="https://munichpublishing.de/impressum" target="_blank" rel="noopener">Impressum</a> · <a href="https://munichpublishing.de/Datenschutz" target="_blank" rel="noopener">Datenschutz</a></p>`;
   }

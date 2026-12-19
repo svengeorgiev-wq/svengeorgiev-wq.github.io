@@ -8,3 +8,4 @@
 - Book pages: opener with riddle 4k+5, „Am Schal“ with chart 4k+8.
 - Views: Start, `#/reihe`, `#/check/N`, `#/abend/N/(kniff|schal|raetsel)`, `#/abende`, `#/hilfe`, `#/anschlagen`, `#/stand`, `#/installieren`, `#/info`.
 - Shell changes: bump `?v=` in index.html and the cache name in sw.js.
+- 19.12.2026: 29 photos updated (new files `assets/fotos/nNN-slot.webp`) and 7 captions, matching the current book interior. Cache v1.0.6, data.js v=5.

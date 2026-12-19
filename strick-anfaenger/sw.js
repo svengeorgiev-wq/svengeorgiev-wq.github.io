@@ -1,11 +1,11 @@
 "use strict";
 
-const CACHE = "strick-anfaenger-v1.0.5";
+const CACHE = "strick-anfaenger-v1.0.6";
 const SHELL = [
   "./",
   "./index.html",
   "./styles.css?v=1",
-  "./data.js?v=4",
+  "./data.js?v=5",
   "./anschlagen.js?v=1",
   "./app.js?v=5",
   "./manifest.webmanifest?v=1",

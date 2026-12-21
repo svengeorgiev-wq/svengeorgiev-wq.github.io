@@ -1216,5 +1216,7 @@ h1[tabindex="-1"]:focus-visible {
 /* Freemium 14.12.2026 */
 .hero + .frei-card { margin-top: 18px; }
 .frei-card .button { display: inline-flex; margin-top: 12px; text-decoration: none; }
+.audio-list > .frei-card { grid-column: 1 / -1; margin-top: 0; }
+.audio-item--player { scroll-margin-top: 110px; }
 .audio-item--zu .audio-day-button { opacity: .55; }
 .frei-link { display: inline-block; padding: 10px 0; font-weight: 700; color: inherit; }

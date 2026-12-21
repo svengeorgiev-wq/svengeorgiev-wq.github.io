@@ -1,12 +1,12 @@
-const CACHE_NAME = "fokus-21-v16";
+const CACHE_NAME = "fokus-21-v17";
 const AUDIO_CACHE = "fokus-audios-v1";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=14",
+  "./styles.css?v=15",
   "./assets/book-cover-v5.jpg",
   "./content.js?v=8",
-  "./app.js?v=10",
+  "./app.js?v=11",
   "./manifest.webmanifest?v=12",
   "./icons/icon-v4.svg",
   "./icons/icon-192-v4.png",

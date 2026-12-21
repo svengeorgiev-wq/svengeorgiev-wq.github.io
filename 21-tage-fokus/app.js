@@ -69,6 +69,7 @@ function init() {
   bindGlobalEvents();
   renderAll();
   navigate(activeView, { updateUrl: false, focus: false });
+  springeZuAudioTag();
   configureInstallExperience();
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
@@ -430,7 +431,7 @@ function renderAudios() {
       <p class="hero-copy"><strong>Diese Audio-Snacks sind keine Hörversion des Buches.</strong> Sie erklären nicht das ganze Kapitel, sondern helfen dir in etwa zwei Minuten beim Einstieg in den jeweiligen Tag. Das Buch bleibt für das Warum da, das Workbook für deine persönlichen Ergebnisse.</p>
     </article>
 
-    ${FREI ? renderFreiCard("audios", "Die Audios zu Tag 8 bis 21") : `<section class="card audio-offline-card">
+    ${FREI ? "" : `<section class="card audio-offline-card">
       <div>
         <p class="eyebrow">Optional · ungefähr 38 MB</p>
         <h2>Audios offline bereithalten</h2>
@@ -449,7 +450,7 @@ function renderAudios() {
               <h2 id="audio-phase-${phase.id}">${escapeHtml(phase.title)}</h2>
             </div>
             <div class="audio-list">
-              ${phaseAudios.map(renderAudioListItem).join("")}
+              ${phaseAudios.map((audio) => renderAudioListItem(audio) + (FREI && Number(audio.number) === FREI_BIS_TAG ? renderFreiCard("audios", "Die Audios zu Tag 8 bis 21") : "")).join("")}
             </div>
           </section>
         `;
@@ -471,7 +472,7 @@ function renderAudioListItem(audio) {
   if (FREI) {
     const offen = Number(audio.number) <= FREI_BIS_TAG;
     return `
-    <article class="audio-item audio-item--player ${offen ? "" : "audio-item--zu"}">
+    <article class="audio-item audio-item--player ${offen ? "" : "audio-item--zu"}" id="audio-tag-${Number(audio.number)}">
       <span class="audio-day-button" aria-hidden="true">${number}</span>
       <div>
         <strong>${escapeHtml(audio.title)}</strong>
@@ -482,7 +483,7 @@ function renderAudioListItem(audio) {
   `;
   }
   return `
-    <article class="audio-item audio-item--player">
+    <article class="audio-item audio-item--player" id="audio-tag-${Number(audio.number)}">
       <button class="audio-day-button" type="button" data-open-day="${audio.number}" aria-label="${escapeHtml(audio.assignment)} öffnen">${number}</button>
       <div>
         <strong>${escapeHtml(audio.title)}</strong>
@@ -939,6 +940,29 @@ function renderStatusPill(marker) {
 function readInitialView() {
   const view = new URL(location.href).searchParams.get("view");
   return Object.prototype.hasOwnProperty.call(NAV_NAMES, view) ? view : "today";
+}
+
+// ?view=audios&tag=5 (QR-Code im Buch, S. 105) öffnet die Liste direkt beim Audio dieses Tages
+function springeZuAudioTag() {
+  const tag = new URL(location.href).searchParams.get("tag") || "";
+  if (activeView !== "audios" || !/^\d{1,2}$/.test(tag)) return;
+  const ziel = document.querySelector(`#audio-tag-${Number(tag)}`);
+  if (!ziel) return;
+  // Beim Laden verschiebt sich die Seite noch: nachziehen, bis sie steht oder die Leserin selbst etwas tut
+  const eingaben = ["pointerdown", "touchstart", "wheel", "keydown"];
+  let takt = 0;
+  const stopp = () => {
+    clearInterval(takt);
+    eingaben.forEach((name) => window.removeEventListener(name, stopp));
+  };
+  const springen = () => {
+    const oben = parseFloat(getComputedStyle(ziel).scrollMarginTop) || 0;
+    if (Math.abs(ziel.getBoundingClientRect().top - oben) > 4) ziel.scrollIntoView({ behavior: "instant", block: "start" });
+  };
+  eingaben.forEach((name) => window.addEventListener(name, stopp, { passive: true }));
+  springen();
+  takt = setInterval(springen, 150);
+  setTimeout(stopp, 4000);
 }
 
 function todayKey() {

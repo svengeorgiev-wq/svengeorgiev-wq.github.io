@@ -9,6 +9,7 @@
   const DAY_WORDS = { 1: "einen Tag", 2: "zwei Tage", 3: "drei Tage", 5: "fünf Tage", 7: "sieben Tage" };
   const FREI = typeof window.ADHS_FREI === "string" && window.ADHS_FREI.length > 0;
   const FREI_TAGE = 7;
+  const FREI_TRACKS = ["rsd"];
   const FREI_LINK = "https://funnel-sprung.munichpublishing.workers.dev/" + ((window.ADHS_FREI === "tolino" || window.ADHS_FREI === "kindle") ? window.ADHS_FREI : "buch") + "/app-";
   const DEFAULT_STATE = { version: 1, activeDay: 1, entries: {}, supportEntries: {}, startedAt: null };
   const main = document.querySelector("#mainContent");
@@ -68,7 +69,7 @@
 
   function freiKarte(ort, titel) {
     return `<section class="panel panel__pad frei-karte"><span class="eyebrow">Mit deiner E-Mail freischalten</span><h2>${escapeHtml(titel)}</h2>
-      <p>Frei sind der SOS-Bereich und die Audios zu Tag 1 bis 7. Mit deiner E-Mail schaltest du den Rest frei: alle 21 Tage mit Notizen und Timer, die 26 Werkzeuge, alle 25 Audios und deinen Verlauf. Kostenlos und ohne Abo.</p>
+      <p>Frei sind der SOS-Bereich, das Audio zu Ablehnung (RSD) und die Audios zu Tag 1 bis 7. Mit deiner E-Mail schaltest du den Rest frei: alle 21 Tage mit Notizen und Timer, die 26 Werkzeuge, alle 25 Audios und deinen Verlauf. Kostenlos und ohne Abo.</p>
       <a class="button button--primary" href="${FREI_LINK}${ort}">Kostenlos freischalten <span aria-hidden="true">→</span></a>
       <p class="frei-karte__klein">Schon angemeldet? Öffne die App über den Knopf in deiner Mail.</p></section>`;
   }
@@ -153,7 +154,7 @@
             <div class="stat-card"><strong>${averageDelta === null ? "–" : formatDelta(averageDelta)}</strong><span>Ø Kopf-Lautstärke</span></div>
           </div>
         </div>
-        <div class="hero-card__art"><a href="https://www.amazon.de/dp/B0GX7G8Z1B/" target="_blank" rel="noopener noreferrer" aria-label="ADHS & Overthinking bei Erwachsenen bei Amazon ansehen (öffnet in neuem Tab)"><img src="assets/cover.webp" alt="Buchcover ADHS & Overthinking bei Erwachsenen"></a></div>
+        <div class="hero-card__art"><a href="https://www.amazon.de/dp/B0GX7G8Z1B/" target="_blank" rel="noopener noreferrer" aria-label="ADHS & Overthinking bei Erwachsenen bei Amazon ansehen (öffnet in neuem Tab)"><img src="assets/cover.webp?v=20261222" alt="Buchcover ADHS & Overthinking bei Erwachsenen"></a></div>
       </section>
 
       <div class="dashboard-grid">
@@ -357,20 +358,22 @@
   function renderListen() {
     const audioTracks = window.AUDIO_TRACKS || [];
     const dayAudios = window.DAY_AUDIOS || [];
+    const daySection = dayAudios.length ? `<section class="audio-days" aria-label="Tages-Audios zum 21-Tage-Plan">
+        <div class="audio-days__head"><span class="eyebrow">Dein 21-Tage-Plan zum Anhören</span><h2>Ein Audio für jeden Tag</h2><p>Jedes Audio führt dich durch den Mini-Schritt des Tages. Wenn du mehr Zeit zum Aufschreiben brauchst, drück einfach auf Pause.</p></div>
+        <div class="audio-list">${dayAudios.map(renderDayAudioCard).join("")}</div>
+      </section>` : "";
+    const freeTracks = audioTracks.filter((track) => FREI_TRACKS.includes(track.id));
+    const trackSection = FREI
+      ? `<section class="audio-list" aria-label="Audio-Impulse" style="margin-top:18px">${freeTracks.map(renderAudioTrack).join("")}${freiKarte("audio", "Drei weitere Impulse und Tag 8 bis 21")}</section>`
+      : `<section class="audio-list" aria-label="Audio-Impulse">${audioTracks.map(renderAudioTrack).join("")}</section>`;
     main.innerHTML = `<div class="view audio-view">
       <header class="page-head audio-head">
         <div>${FREI ? `<span class="eyebrow">Frei für dich: Tag 1 bis 7</span><h1>Zum <span class="gradient-text">Anhören</span></h1><p>Die Audios zur ersten Woche hörst du ohne E-Mail. Jedes führt dich in rund zwei Minuten durch den Mini-Schritt des Tages.</p>` : `<span class="eyebrow">${dayAudios.length ? `${dayAudios.length} Tages-Audios und vier Impulse` : "Vier Impulse für laute Kopf-Momente"}</span><h1>Zum <span class="gradient-text">Anhören</span></h1><p>Drück auf Play und nimm dir nur den Impuls, der gerade zu deinem Moment passt. Die Audios sind jederzeit und unabhängig vom 21-Tage-Plan verfügbar.</p>`}</div>
         <div class="audio-head__mark" aria-hidden="true">♫</div>
       </header>
-      ${renderAudiobookCard()}
       <aside class="audio-notice" aria-label="Gesundheitlicher Hinweis"><span aria-hidden="true">i</span><p><strong>Wichtiger Hinweis:</strong> Diese Audio-Impulse ersetzen keine Diagnose oder Behandlung. Bei anhaltender Belastung wende dich bitte an eine Ärztin, einen Arzt oder eine psychotherapeutische Fachperson.</p></aside>
-      <section class="audio-list" aria-label="Audio-Impulse">
-        ${FREI ? freiKarte("audio", "Vier Impulse und Tag 8 bis 21") : audioTracks.map(renderAudioTrack).join("")}
-      </section>
-      ${dayAudios.length ? `<section class="audio-days" aria-label="Tages-Audios zum 21-Tage-Plan">
-        <div class="audio-days__head"><span class="eyebrow">Dein 21-Tage-Plan zum Anhören</span><h2>Ein Audio für jeden Tag</h2><p>Jedes Audio führt dich durch den Mini-Schritt des Tages. Wenn du mehr Zeit zum Aufschreiben brauchst, drück einfach auf Pause.</p></div>
-        <div class="audio-list">${dayAudios.map(renderDayAudioCard).join("")}</div>
-      </section>` : ""}
+      ${FREI ? daySection + trackSection : trackSection + daySection}
+      <div style="margin-top:18px">${renderAudiobookCard()}</div>
     </div>`;
   }
 
@@ -387,6 +390,7 @@
       <div class="audio-card__content">
         <div class="audio-card__head"><div><h2>Tag ${day.day}: ${escapeHtml(day.title)}</h2><p>Woche ${week.id} · ${escapeHtml(week.short)} · ${FREI ? "Frei ohne E-Mail" : `<button class="text-link" type="button" data-hash="day-${day.day}">Zum Tagesmodul →</button>`}</p></div><span class="audio-duration">${escapeHtml(audio.duration)}</span></div>
         <audio controls preload="none" src="${escapeHtml(audio.file)}" aria-label="Audio zu Tag ${day.day} abspielen">Dein Browser unterstützt die Audiowiedergabe nicht. <a href="${escapeHtml(audio.file)}">MP3 herunterladen</a>.</audio>
+        ${FREI && day.timer ? `<div class="frei-timer" style="margin-top:14px"><p>${escapeHtml(day.step)}</p>${renderTimer(day.timer)}</div>` : ""}
       </div>
     </article>`;
   }
@@ -438,9 +442,22 @@
     const day = days.find((item) => item.day === route.day);
     main.innerHTML = `<div class="view sos-flow" style="--route-color:${route.color}">
       <button class="button button--quiet" type="button" data-route="sos">← Andere Situation wählen</button>
-      <section class="sos-flow__top"><span class="eyebrow">Jetzt nur diese drei Schritte</span><h1>${escapeHtml(route.title)}</h1><p>${escapeHtml(route.subtitle)}. Du musst gerade nicht den ganzen Tag lösen.</p>${route.steps.map((step, index) => `<div class="sos-flow__step"><i>${index + 1}</i><div><strong>${index === 0 ? "Zuerst" : index === 1 ? "Dann" : "Danach"}</strong><p>${escapeHtml(step)}</p></div></div>`).join("")}<button class="button button--primary" style="margin-top:24px" type="button" data-hash="day-${route.day}">Passendes Werkzeug öffnen: Tag ${route.day} →</button></section>
+      <section class="sos-flow__top"><span class="eyebrow">Jetzt nur diese drei Schritte</span><h1>${escapeHtml(route.title)}</h1><p>${escapeHtml(route.subtitle)}. Du musst gerade nicht den ganzen Tag lösen.</p>${route.steps.map((step, index) => `<div class="sos-flow__step"><i>${index + 1}</i><div><strong>${index === 0 ? "Zuerst" : index === 1 ? "Dann" : "Danach"}</strong><p>${escapeHtml(step)}</p></div></div>`).join("")}${sosButton(route)}</section>
+      ${sosTrack(route)}
       <section class="panel panel__pad" style="margin-top:14px"><span class="eyebrow">Warum dieses Werkzeug?</span><h3>${escapeHtml(day.title)}</h3><p>${escapeHtml(day.why)}</p></section>
     </div>`;
+  }
+
+  function sosButton(route) {
+    if (!FREI) return `<button class="button button--primary" style="margin-top:24px" type="button" data-hash="day-${route.day}">Passendes Werkzeug öffnen: Tag ${route.day} →</button>`;
+    if (route.day <= FREI_TAGE) return `<button class="button button--primary" style="margin-top:24px" type="button" data-hash="hoeren-${route.day}">Audio zu Tag ${route.day} anhören →</button>`;
+    return `<a class="button button--primary" style="margin-top:24px" href="${FREI_LINK}sos">Tag ${route.day} mit E-Mail freischalten →</a>`;
+  }
+
+  function sosTrack(route) {
+    const track = route.audio && (window.AUDIO_TRACKS || []).find((item) => item.id === route.audio);
+    if (!track) return "";
+    return `<section class="audio-list" style="margin-top:14px" aria-label="Audio zur Situation">${renderAudioTrack(track, 0).replace('aria-hidden="true">01<', 'aria-hidden="true">♫<')}</section>`;
   }
 
   function renderSosCard(route) {

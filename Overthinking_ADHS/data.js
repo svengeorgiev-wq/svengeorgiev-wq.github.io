@@ -1,8 +1,8 @@
 window.APP_DATA = (() => {
   const weeks = [
-    { id: 1, title: "Sofort weniger Kopf", short: "Runterregeln & Abstand", color: "#ff9a1f", description: "Du baust schnelle Gegenbeweise, reduzierst Reize und holst Aufmerksamkeit aus der Schleife zurück." },
-    { id: 2, title: "Alltag und Beziehungen stabilisieren", short: "Sortieren & verbinden", color: "#4ed496", description: "Du machst innere Vorgänge sichtbar und baust leichtere Systeme für soziale und häusliche Situationen." },
-    { id: 3, title: "Job, Körper und Bürokratie", short: "Starten & regulieren", color: "#5a8cff", description: "Du verkleinerst Einstiege, planst nach Energie und schaffst Struktur für belastende Aufgaben." },
+    { id: 1, title: "Sofort weniger Kopf", short: "Sofort weniger Kopf", color: "#ff9a1f", description: "Du baust schnelle Gegenbeweise, reduzierst Reize und holst Aufmerksamkeit aus der Schleife zurück." },
+    { id: 2, title: "Alltag und Beziehungen stabilisieren", short: "Alltag und Beziehungen stabilisieren", color: "#4ed496", description: "Du machst innere Vorgänge sichtbar und baust leichtere Systeme für soziale und häusliche Situationen." },
+    { id: 3, title: "Job, Körper und Bürokratie", short: "Job, Körper und Bürokratie", color: "#5a8cff", description: "Du verkleinerst Einstiege, planst nach Energie und schaffst Struktur für belastende Aufgaben." },
   ];
 
   const days = [
@@ -21,7 +21,7 @@ window.APP_DATA = (() => {
       close: "Ich habe heute einen Mini-Erfolg festgehalten.",
     },
     {
-      day: 2, week: 1, title: "Gib deinem Kritiker einen Namen", page: "12", duration: "4 Min.", toolIds: [2],
+      day: 2, week: 1, title: "Gib deinem Kritiker einen Namen", page: "11", duration: "4 Min.", toolIds: [2],
       purpose: "Nicht jeder Gedanke, der laut und überzeugend klingt, ist wahr. Heute schaffst du Abstand zu deiner inneren Kritikerstimme.",
       step: "Gib deiner kritischen Stimme einen Namen, der sie etwas weniger mächtig wirken lässt. Wenn sie auftaucht, sag: „Ah, das ist wieder …“",
       situation: "Nach einem kleinen Fehler startet sofort der innere Kommentar: „Du bist unfähig.“ Heute erkennst du: Das ist ein Gedankensender – nicht automatisch die Wahrheit.",
@@ -34,7 +34,7 @@ window.APP_DATA = (() => {
       close: "Ich habe meine Kritikerstimme heute erkannt.",
     },
     {
-      day: 3, week: 1, title: "Die 3-Minuten-Dopamin-Pause", page: "24", duration: "3 Min.", toolIds: [3],
+      day: 3, week: 1, title: "Die 3-Minuten-Dopamin-Pause", page: "23", duration: "3 Min.", toolIds: [3],
       purpose: "Dein Gehirn bekommt ständig neue Reize. Heute unterbrichst du diesen Kreislauf für drei Minuten.",
       step: "Lege dein Handy weg, konsumiere keine neuen Inhalte, höre keine Musik oder Podcasts und sitze oder stehe einfach still. Du musst nichts lösen.",
       situation: "Du feilst ewig an einer Nachricht, öffnest immer wieder neue Apps oder scrollst, weil dein Kopf zu laut ist. Vor der nächsten Aktion machst du einen kurzen Reset.",
@@ -47,7 +47,7 @@ window.APP_DATA = (() => {
       close: "Ich habe meine 3-Minuten-Pause gemacht.",
     },
     {
-      day: 4, week: 1, title: "5–4–3–2–1: Zurück ins Hier und Jetzt", page: "27", duration: "3–5 Min.", toolIds: [4],
+      day: 4, week: 1, title: "5–4–3–2–1: Zurück ins Hier und Jetzt", page: "25", duration: "3–5 Min.", toolIds: [4],
       purpose: "Wenn alles zu viel wird, kann dein Sinnesfokus dir helfen, wieder Kontakt zur Gegenwart aufzunehmen.",
       step: "Benenne 5 Dinge, die du siehst, 4 die du fühlst, 3 die du hörst, 2 die du riechst und 1 Sache, die du schmeckst. Bei wenig Zeit: 3–2–1.",
       situation: "Im Supermarkt, in öffentlichen Verkehrsmitteln oder im Büro wird plötzlich alles zu viel. Geräusche, Menschen und Gedanken vermischen sich.",
@@ -62,7 +62,7 @@ window.APP_DATA = (() => {
       close: "Ich habe die Erdungstechnik heute ausprobiert.",
     },
     {
-      day: 5, week: 1, title: "Dein persönliches Sensorik-Audit", page: "38", duration: "7 Min.", toolIds: [5],
+      day: 5, week: 1, title: "Dein persönliches Sensorik-Audit", page: "37", duration: "7 Min.", toolIds: [5],
       purpose: "Manche Belastungen wirken klein, begleiten dich aber über Stunden. Heute suchst du nach versteckten Stressquellen.",
       step: "Notiere drei Reize, die dich regelmäßig belasten, und wähle einen davon für eine Sofortmaßnahme.",
       situation: "Du bist scheinbar grundlos gereizt. Tatsächlich kämpft dein Nervensystem vielleicht seit Stunden mit grellem Licht, Lärm oder unangenehmer Kleidung.",
@@ -89,7 +89,7 @@ window.APP_DATA = (() => {
       close: "Meine Safe-Space-Box ist einsatzbereit.",
     },
     {
-      day: 7, week: 1, title: "Die Ideen-Schleuse", page: "52", duration: "6 Min.", toolIds: [7],
+      day: 7, week: 1, title: "Die Ideen-Schleuse", page: "51", duration: "6 Min.", toolIds: [7],
       purpose: "Neue Ideen und Aufgaben müssen nicht sofort bearbeitet werden. Heute gibst du ihnen einen sicheren Parkplatz.",
       step: "Notiere fünf Gedanken, Ideen oder To-dos jeweils in einem Satz und lege eine feste Sichtungszeit fest. Bis dahin dürfen sie liegen bleiben.",
       situation: "Während der Arbeit tauchen ständig neue Ideen auf. Statt jeder Idee hinterherzulaufen, parkst du sie.",
@@ -147,7 +147,7 @@ window.APP_DATA = (() => {
       close: "Ich habe heute mindestens eine neutrale Erklärung gesucht.",
     },
     {
-      day: 11, week: 2, title: "Die Time-out-Geste", page: "78", duration: "5 Min.", toolIds: [11],
+      day: 11, week: 2, title: "Die Time-out-Geste", page: "76", duration: "5 Min.", toolIds: [11],
       purpose: "Ein Time-out ist kein Weglaufen. Es ist eine bewusste Unterbrechung, bevor ein Gespräch eskaliert.",
       step: "Lege deinen Time-out-Satz, eine Rückkehrzeit und eine einfache Geste fest. Die Rückkehrzeit signalisiert: Das Gespräch wird später fortgesetzt.",
       situation: "Ein Gespräch kippt. Dein Körper wird heiß, das Herz schlägt schneller und du merkst: Gleich sage ich etwas, das mir später leidtut.",
@@ -161,7 +161,7 @@ window.APP_DATA = (() => {
       close: "Ich habe meinen Satz und meine Rückkehrzeit festgelegt.",
     },
     {
-      day: 12, week: 2, title: "Der Dopamin-Check-in", page: "80", duration: "6 Min.", toolIds: [12],
+      day: 12, week: 2, title: "Der Dopamin-Check-in", page: "78", duration: "6 Min.", toolIds: [12],
       purpose: "Beziehungen bestehen nicht nur aus Organisation, Aufgaben und Problemlösung. Heute schaffst du bewusst Raum für Verbindung.",
       step: "Beantworte drei Fragen – allein oder gemeinsam mit einer vertrauten Person: Was war gut? Was war schwer? Was brauche ich gerade?",
       situation: "Eine Beziehung fühlt sich nur noch wie Organisation an. Der Check-in bringt persönliche Wahrnehmung und Verbindung zurück ins Gespräch.",
@@ -175,7 +175,7 @@ window.APP_DATA = (() => {
       close: "Ich habe meinen Dopamin-Check-in gemacht.",
     },
     {
-      day: 13, week: 2, title: "Das System der minimalen Reibung", page: "92", duration: "8 Min.", toolIds: [13],
+      day: 13, week: 2, title: "Das System der minimalen Reibung", page: "91", duration: "8 Min.", toolIds: [13],
       purpose: "Ein gutes Alltagssystem muss nicht schön, clever oder perfekt sein. Es muss für dein tatsächliches Leben funktionieren.",
       step: "Wähle eine Stelle, an der regelmäßig etwas schiefläuft. Heute versuchst du nicht, disziplinierter zu werden – du baust die Hürde ab.",
       situation: "Schlüssel, Briefe oder Wäsche landen am falschen Ort. Jeder neue Fehler löst Scham und Selbstkritik aus.",
@@ -189,7 +189,7 @@ window.APP_DATA = (() => {
       close: "Ich habe heute ein Alltagssystem vereinfacht.",
     },
     {
-      day: 14, week: 2, title: "Der sichtbare Blitz-Reset", page: "94", duration: "5 Min.", toolIds: [14],
+      day: 14, week: 2, title: "Der sichtbare Blitz-Reset", page: "93", duration: "5 Min.", toolIds: [14],
       purpose: "Du musst nicht die ganze Wohnung aufräumen. Heute erzeugst du in kurzer Zeit ein sichtbares Ergebnis.",
       step: "Stelle fünf Minuten und wähle genau eine Mini-Aufgabe. Nicht sortieren, nicht perfektionieren, kein Nebenprojekt – beim Klingeln aufhören.",
       situation: "Das Chaos wirkt so groß, dass du gar nicht beginnst. Ein kleiner sichtbarer Reset beweist deinem Gehirn: Veränderung ist möglich.",
@@ -203,7 +203,7 @@ window.APP_DATA = (() => {
       close: "Ich habe heute meinen Blitz-Reset gemacht.",
     },
     {
-      day: 15, week: 3, title: "Eat the Frog – ADHS-gerecht", page: "107", duration: "3 Min.", toolIds: [15],
+      day: 15, week: 3, title: "Eat the Frog – ADHS-gerecht", page: "104", duration: "3 Min.", toolIds: [15],
       purpose: "Die wichtigste Aufgabe des Tages fühlt sich häufig besonders schwer an. Heute musst du sie nicht erledigen – du musst sie nur beginnen.",
       step: "Definiere einen Startschritt, der höchstens eine Minute dauert: Dokument öffnen, Betreffzeile schreiben, Datei oder Nummer suchen.",
       situation: "Du bist den ganzen Tag mit Kleinigkeiten beschäftigt, während die wichtigste Aufgabe liegen bleibt. Heute machst du den Einstieg winzig.",
@@ -216,7 +216,7 @@ window.APP_DATA = (() => {
       close: "Ich habe meinen Ein-Minuten-Schritt ausgeführt.",
     },
     {
-      day: 16, week: 3, title: "Fokus-Sprint und Body Doubling", page: "108", duration: "5–10 Min.", toolIds: [16],
+      day: 16, week: 3, title: "Fokus-Sprint und Body Doubling", page: "106", duration: "5–10 Min.", toolIds: [16],
       purpose: "Du brauchst nicht immer mehr Motivation. Manchmal brauchst du einen klaren Anfang, eine kurze Zeitspanne und die Anwesenheit einer anderen Person.",
       step: "Wähle eine Aufgabe, eine Sprintdauer und optional ein Body Double. Bearbeite nur diese Aufgabe; Ablenkungen werden notiert, nicht verfolgt.",
       situation: "Du möchtest anfangen, landest aber beim Scrollen, Herumlaufen oder Vorbereiten. Der kurze Sprint begrenzt die Aufgabe zeitlich.",
@@ -231,7 +231,7 @@ window.APP_DATA = (() => {
       close: "Ich habe heute mindestens einen Fokus-Sprint gemacht.",
     },
     {
-      day: 17, week: 3, title: "Plane nach deiner Energie", page: "121", duration: "4 Min.", toolIds: [17],
+      day: 17, week: 3, title: "Plane nach deiner Energie", page: "120", duration: "4 Min.", toolIds: [17],
       purpose: "Nicht jeder Tag bietet dieselbe Energie. Heute passt du mindestens eine Erwartung an deinen tatsächlichen Zustand an.",
       step: "Wähle LOW, MEDIUM oder HIGH. Bei LOW reduzierst du, bei MEDIUM erledigst du Routinen, bei HIGH nutzt du anspruchsvolle oder kreative Aufgaben.",
       situation: "In PMS-, Stress- oder Low-Phasen wird alles lauter. Trotzdem erwartest du dieselbe Leistung wie an einem guten Tag – und verurteilst dich, wenn sie ausbleibt.",
@@ -244,7 +244,7 @@ window.APP_DATA = (() => {
       close: "Ich habe eine Erwartung an mein Energieniveau angepasst.",
     },
     {
-      day: 18, week: 3, title: "Dein Energie-Stabilisator", page: "123", duration: "5 Min.", toolIds: [18],
+      day: 18, week: 3, title: "Dein Energie-Stabilisator", page: "122", duration: "5 Min.", toolIds: [18],
       purpose: "Wenn dein Körper zu wenig Flüssigkeit oder regelmäßige Nahrung bekommt, kann sich auch dein Kopf unruhiger anfühlen. Heute bereitest du eine einfache Stabilisierung vor.",
       step: "Plane einen sichtbaren Flüssigkeitsanker sowie einen Protein-Snack oder eine feste Zwischenmahlzeit für den Tag.",
       situation: "Am Nachmittag kommt der Crash. Du wirst gereizter, grübelst stärker oder suchst schnelle Reize. Heute planst du vorher, statt erst im Tief zu reagieren.",
@@ -259,7 +259,7 @@ window.APP_DATA = (() => {
       close: "Mein Stabilisator ist vorbereitet.",
     },
     {
-      day: 19, week: 3, title: "Physisch entladen: 2 Minuten", page: "134", duration: "2 Min.", toolIds: [19],
+      day: 19, week: 3, title: "Physisch entladen: 2 Minuten", page: "133", duration: "2 Min.", toolIds: [19],
       purpose: "Starke Anspannung steckt nicht nur in deinen Gedanken. Sie zeigt sich auch im Körper. Heute leitest du diese Energie zuerst körperlich ab.",
       step: "30 Sekunden Kniebeugen, so schnell du kannst, dann 30 Sekunden Wandliegestütze. Beides noch einmal wiederholen. Passe die Bewegung an deinen Körper an: Auch schnelles Gehen, Wanddrücken oder kräftiges Ausschütteln geht. Die Intensität passt, wenn du danach leicht außer Atem bist.",
       situation: "Du spürst Wut, Frust oder einen starken Impuls und möchtest sofort eine Nachricht senden oder etwas Verletzendes sagen. Bevor du reagierst, bewegst du deinen Körper für zwei Minuten.",
@@ -272,7 +272,7 @@ window.APP_DATA = (() => {
       close: "Ich habe vor meiner Reaktion eine körperliche Pause gemacht.",
     },
     {
-      day: 20, week: 3, title: "Box Breathing", page: "136", duration: "2 Min.", toolIds: [20],
+      day: 20, week: 3, title: "Box Breathing", page: "135", duration: "2 Min.", toolIds: [20],
       purpose: "Vor schwierigen Telefonaten, Feedback oder Behördengängen kann dein Körper bereits Alarm schlagen. Heute regulierst du zuerst deinen Atem.",
       step: "Atme vier Sekunden ein, halte vier, atme vier aus, halte vier. Atme ohne Druck und verkürze die Zeiten, wenn vier Sekunden unangenehm sind.",
       situation: "Vor einem Telefonat, einer Rückmeldung oder einem Behördentermin steigt der Alarm so stark, dass du die Aufgabe vermeidest.",
@@ -284,7 +284,7 @@ window.APP_DATA = (() => {
       close: "Ich habe zwei Minuten bewusst geatmet.",
     },
     {
-      day: 21, week: 3, title: "Drei Kisten und ein Telefon-Skript", page: "162 und 164", duration: "10 Min.", toolIds: [23, 24],
+      day: 21, week: 3, title: "Drei Kisten und ein Telefon-Skript", page: "161 und 163", duration: "10 Min.", toolIds: [23, 24],
       purpose: "Bürokratische Aufgaben werden leichter, wenn du nicht alles gleichzeitig entscheiden musst. Heute trennst du Sortieren und Handeln.",
       step: "Ordne ein Dokument in JETZT, WARTEN oder ARCHIV ein. Schreibe danach drei einfache Sätze für einen möglichen Anruf.",
       situation: "Ein Brief liegt seit Wochen ungeöffnet da. Gleichzeitig blockiert dich der Gedanke an einen möglichen Anruf. Heute zerlegst du beides in kleine Schritte.",
@@ -305,31 +305,31 @@ window.APP_DATA = (() => {
 
   const tools = [
     [1, "Stärken-Detektive", "Selbstwert", 1, "Fakten gegen den automatischen Negativfilter sammeln.", "9"],
-    [2, "Kritiker benennen", "Gedanken", 2, "Abstand zwischen dir und der kritischen Stimme schaffen.", "12"],
-    [3, "Dopamin-Pause", "Akut", 3, "Drei Minuten neue Reize stoppen.", "24"],
-    [4, "5–4–3–2–1-Erdung", "Akut", 4, "Aufmerksamkeit über die Sinne ins Jetzt holen.", "27"],
-    [5, "Sensorik-Audit", "Reize", 5, "Versteckte Stressquellen erkennen und reduzieren.", "38"],
+    [2, "Kritiker benennen", "Gedanken", 2, "Abstand zwischen dir und der kritischen Stimme schaffen.", "11"],
+    [3, "Dopamin-Pause", "Akut", 3, "Drei Minuten neue Reize stoppen.", "23"],
+    [4, "5–4–3–2–1-Erdung", "Akut", 4, "Aufmerksamkeit über die Sinne ins Jetzt holen.", "25"],
+    [5, "Sensorik-Audit", "Reize", 5, "Versteckte Stressquellen erkennen und reduzieren.", "37"],
     [6, "Safe-Space-Box", "Reize", 6, "Sofort erreichbare Hilfsmittel vorbereiten.", "39"],
-    [7, "Ideen-Schleuse", "Fokus", 7, "Gedanken sicher parken, statt ihnen sofort zu folgen.", "52"],
+    [7, "Ideen-Schleuse", "Fokus", 7, "Gedanken sicher parken, statt ihnen sofort zu folgen.", "51"],
     [8, "Analoges Mind-Mapping", "Fokus", 8, "Einen inneren Knoten sichtbar sortieren.", "53"],
     [9, "Unmasking-Ampel", "Beziehung", 9, "Den Energiepreis verschiedener Umgebungen erkennen.", "63"],
     [10, "SOS bei RSD", "Akut", 10, "Beobachtung, Interpretation und Reaktion trennen.", "65"],
-    [11, "Time-out-Geste", "Beziehung", 11, "Eskalation unterbrechen und sicher zurückkehren.", "78"],
-    [12, "Dopamin-Check-in", "Beziehung", 12, "Gutes, Schweres und Bedürfnisse besprechbar machen.", "80"],
-    [13, "Minimale Reibung", "Alltag", 13, "Systeme an das echte Leben anpassen.", "92"],
-    [14, "15-Minuten-Blitz-Routine", "Alltag", 14, "Über einen kurzen sichtbaren Reset ins Handeln kommen.", "94"],
-    [15, "Eat the Frog · ADHS-modifiziert", "Job", 15, "Die Hürde auf einen Ein-Minuten-Start verkleinern.", "107"],
-    [16, "Fokus-Timer & Body Doubling", "Job", 16, "Zeitbegrenzung und äußere Struktur kombinieren.", "108"],
-    [17, "Cycle-Planner", "Energie", 17, "Erwartungen an die aktuelle Energie anpassen.", "121"],
-    [18, "Ernährung & Dopamin-Unterstützung", "Energie", 18, "Einfache, sichtbare Energie-Stabilisatoren planen.", "123"],
-    [19, "Physisches Entladen", "Akut", 19, "Starke körperliche Aktivierung vor einer Reaktion senken.", "134"],
-    [20, "Box Breathing", "Akut", 20, "Über bewusstes Atmen die Alarmstufe senken.", "136"],
-    [21, "Parallel Working", "Beziehung", null, "Wichtige Gespräche bei leichter gemeinsamer Bewegung führen.", "148"],
-    [22, "Bedürfnis-Übersetzungs-Liste", "Beziehung", null, "Sichtbares Verhalten und innere Realität gemeinsam übersetzen.", "151"],
-    [23, "Drei-Kisten-Sortiersystem", "Bürokratie", 21, "Post mit nur drei Entscheidungen vorsortieren.", "162"],
-    [24, "Telefon-Skript", "Bürokratie", 21, "Wichtige Sätze vor einem Behördentelefonat festhalten.", "164"],
-    [25, "Bedürfnis-Manifest", "Selbstvertretung", null, "Eigene Anforderungen konkret und kommunizierbar machen.", "179"],
-    [26, "Netzwerkaufbau", "Selbstvertretung", null, "Unterstützung mit niedriger Reizhürde bewusst aufbauen.", "181"],
+    [11, "Time-out-Geste", "Beziehung", 11, "Eskalation unterbrechen und sicher zurückkehren.", "76"],
+    [12, "Dopamin-Check-in", "Beziehung", 12, "Gutes, Schweres und Bedürfnisse besprechbar machen.", "78"],
+    [13, "Minimale Reibung", "Alltag", 13, "Systeme an das echte Leben anpassen.", "91"],
+    [14, "15-Minuten-Blitz-Routine", "Alltag", 14, "Über einen kurzen sichtbaren Reset ins Handeln kommen.", "93"],
+    [15, "Eat the Frog · ADHS-modifiziert", "Job", 15, "Die Hürde auf einen Ein-Minuten-Start verkleinern.", "104"],
+    [16, "Fokus-Timer & Body Doubling", "Job", 16, "Zeitbegrenzung und äußere Struktur kombinieren.", "106"],
+    [17, "Cycle-Planner", "Energie", 17, "Erwartungen an die aktuelle Energie anpassen.", "120"],
+    [18, "Ernährung & Dopamin-Unterstützung", "Energie", 18, "Einfache, sichtbare Energie-Stabilisatoren planen.", "122"],
+    [19, "Physisches Entladen", "Akut", 19, "Starke körperliche Aktivierung vor einer Reaktion senken.", "133"],
+    [20, "Box Breathing", "Akut", 20, "Über bewusstes Atmen die Alarmstufe senken.", "135"],
+    [21, "Parallel Working", "Beziehung", null, "Wichtige Gespräche bei leichter gemeinsamer Bewegung führen.", "147"],
+    [22, "Bedürfnis-Übersetzungs-Liste", "Beziehung", null, "Sichtbares Verhalten und innere Realität gemeinsam übersetzen.", "150"],
+    [23, "Drei-Kisten-Sortiersystem", "Bürokratie", 21, "Post mit nur drei Entscheidungen vorsortieren.", "161"],
+    [24, "Telefon-Skript", "Bürokratie", 21, "Wichtige Sätze vor einem Behördentelefonat festhalten.", "163"],
+    [25, "Bedürfnis-Manifest", "Selbstvertretung", null, "Eigene Anforderungen konkret und kommunizierbar machen.", "177"],
+    [26, "Netzwerkaufbau", "Selbstvertretung", null, "Unterstützung mit niedriger Reizhürde bewusst aufbauen.", "179"],
   ].map(([id, title, category, day, summary, page]) => ({ id, title, category, day, summary, page }));
 
   const supportTools = {
@@ -354,7 +354,7 @@ window.APP_DATA = (() => {
   const sosRoutes = [
     { id: "noise", title: "Mein Kopf rast", subtitle: "Zu viele Gedanken oder Reize", color: "#ffae22", icon: "∞", day: 3, steps: ["Lege neue Reize für drei Minuten weg.", "Stell beide Füße auf den Boden.", "Starte die Dopamin-Pause – du musst gerade nichts lösen."] },
     { id: "overload", title: "Alles ist zu viel", subtitle: "Reizüberflutung oder Shutdown-Nähe", color: "#32d2ef", icon: "◌", day: 6, steps: ["Reduziere zuerst Licht, Geräusch oder Berührung.", "Nimm genau einen Gegenstand aus deiner Safe-Space-Box.", "Erlaube dir Rückzug, bevor du weiterentscheidest."] },
-    { id: "rejection", title: "Es fühlt sich wie Ablehnung an", subtitle: "Nachricht, Blick oder fehlende Antwort", color: "#db55ff", icon: "?", day: 10, steps: ["Benenne: „Das könnte gerade RSD sein.“", "Trenne den beobachtbaren Fakt von deiner Deutung.", "Finde zwei neutrale Erklärungen und reagiere frühestens später."] },
+    { id: "rejection", title: "Es fühlt sich wie Ablehnung an", subtitle: "Nachricht, Blick oder fehlende Antwort", color: "#db55ff", icon: "?", day: 10, audio: "rsd", steps: ["Benenne: „Das könnte gerade RSD sein.“", "Trenne den beobachtbaren Fakt von deiner Deutung.", "Finde zwei neutrale Erklärungen und reagiere frühestens später."] },
     { id: "conflict", title: "Ein Gespräch kippt", subtitle: "Hitze, Druck oder Eskalationsgefahr", color: "#ff6271", icon: "Ⅱ", day: 11, steps: ["Nutze deine Time-out-Geste.", "Nenne eine konkrete Rückkehrzeit.", "Reguliere erst deinen Körper – löse den Inhalt später."] },
     { id: "stuck", title: "Ich komme nicht ins Tun", subtitle: "Aufgabe wirkt zu groß", color: "#50df99", icon: "›", day: 15, steps: ["Benenne nur die eine wichtige Aufgabe.", "Verkleinere den Start auf maximal eine Minute.", "Mach nur diesen Schritt. Danach darfst du neu entscheiden."] },
     { id: "impulse", title: "Ich will sofort reagieren", subtitle: "Wut, Frust oder starker Impuls", color: "#ff8d32", icon: "!", day: 19, steps: ["Lege das Handy außer Reichweite.", "Bewege dich zwei Minuten passend zu deinem Körper.", "Bewerte die Anspannung danach erneut, erst dann die Reaktion."] },

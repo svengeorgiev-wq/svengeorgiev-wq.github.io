@@ -1,54 +1,60 @@
 "use strict";
 
 const STORAGE_KEY = "overthinking-dating-state-v1";
+const BACKUP_KEY = "overthinking-dating-sicherung-erste-ausgabe";
+const STATE_VERSION = 2;
 const content = window.OVERTHINKING_CONTENT;
-if (!content || content.days?.length !== 21 || content.tools?.length !== 22 || content.sources?.length !== 66) {
+if (!content || content.days?.length !== 21 || content.tools?.length !== 30 || content.sources?.length !== 52) {
   throw new Error("Die Buchinhalte fehlen oder sind unvollständig.");
 }
 
 const ROUTE_LABELS = Object.freeze({
-  today: "Begleit-App",
-  check: "Regulations-Ampel",
+  today: "Begleit-App zum Buch",
+  check: "Die Ampel",
   days: "Das 21-Tage-Workbook",
   tools: "Die SOS-Toolbox",
   audios: "Audios für typische Situationen",
-  sources: "Die Belege zum Buch"
+  sources: "Die Belege zum Buch",
+  ausgabe: "Du hast die erste Ausgabe?"
 });
 
+// true, sobald die neu gesprochenen Dateien in audio/ liegen. Bis dahin laufen die alten Aufnahmen mit Hinweis.
+const AUDIOS_NEU = true;
 const AUDIO_EPISODES = Object.freeze([
-  { number: 1, title: "Wenn die Nachricht ausbleibt", situation: "Für den Moment, in dem Warten zur Gedankenspirale wird.", duration: "1:59", file: "01-wenn-die-nachricht-ausbleibt.mp3", chapter: "Kapitel 1", tools: [1, 2] },
-  { number: 2, title: "Online – aber keine Antwort", situation: "Wenn der Online-Status plötzlich wie eine eindeutige Botschaft wirkt.", duration: "1:55", file: "02-online-aber-keine-antwort.mp3", chapter: "Kapitel 4", tools: [7, 8] },
-  { number: 3, title: "Wenn Ruhe wie Desinteresse wirkt", situation: "Wenn weniger Kontakt sofort Zweifel an Nähe und Beziehung auslöst.", duration: "1:51", file: "03-wenn-ruhe-wie-desinteresse-wirkt.mp3", chapter: "Kapitel 2", tools: [3, 4] },
-  { number: 4, title: "Bevor du noch einmal fragst", situation: "Für den Drang, nach einer Rückversicherung gleich die nächste zu suchen.", duration: "1:51", file: "04-bevor-du-noch-einmal-fragst.mp3", chapter: "Kapitel 5", tools: [9, 10] },
-  { number: 5, title: "Bevor du die wütende Nachricht sendest", situation: "Wenn Aktivierung sich als scharfe Nachricht entladen will.", duration: "1:46", file: "05-bevor-du-die-wuetende-nachricht-sendest.mp3", chapter: "Kapitel 6", tools: [11, 12] },
-  { number: 6, title: "Wenn du im Streit leer wirst", situation: "Wenn Worte verschwinden und dein System auf Rückzug schaltet.", duration: "1:52", file: "06-wenn-du-im-streit-leer-wirst.mp3", chapter: "Kapitel 7", tools: [13, 14] },
-  { number: 7, title: "Ein Bedürfnis ohne Angriff aussprechen", situation: "Für ein klares Gespräch, das Nähe sucht, ohne Druck zu machen.", duration: "1:55", file: "07-ein-beduerfnis-ohne-angriff-aussprechen.mp3", chapter: "Kapitel 11", tools: [21, 22] }
+  { number: 1, title: "Wenn die Nachricht ausbleibt", situation: "Für den Abend, an dem du alle paar Minuten aufs Display siehst.", duration: "2:25", oldDuration: "1:59", file: "v2-01-wenn-die-nachricht-ausbleibt.mp3", oldFile: "01-wenn-die-nachricht-ausbleibt.mp3", chapter: "Kapitel 1", tools: [1, 3] },
+  { number: 2, title: "Online, aber keine Antwort", situation: "Wenn „online“ plötzlich wie eine Botschaft an dich aussieht.", duration: "1:52", oldDuration: "1:55", file: "v2-02-online-aber-keine-antwort.mp3", oldFile: "02-online-aber-keine-antwort.mp3", chapter: "Kapitel 7", tools: [15, 16] },
+  { number: 3, title: "Wenn Ruhe wie Desinteresse wirkt", situation: "Wenn es ruhiger wird und du schon das Ende siehst.", duration: "1:55", oldDuration: "1:51", file: "v2-03-wenn-ruhe-wie-desinteresse-wirkt.mp3", oldFile: "03-wenn-ruhe-wie-desinteresse-wirkt.mp3", chapter: "Kapitel 8 und 10", tools: [18, 21] },
+  { number: 4, title: "Bevor du noch einmal fragst", situation: "Wenn das Ja schon da war und die Frage trotzdem wiederkommt.", duration: "1:50", oldDuration: "1:51", file: "v2-04-bevor-du-noch-einmal-fragst.mp3", oldFile: "04-bevor-du-noch-einmal-fragst.mp3", chapter: "Kapitel 5", tools: [12, 11] },
+  { number: 5, title: "Bevor du die wütende Nachricht sendest", situation: "Wenn der Satz fertig ist und dein Daumen schneller ist als du.", duration: "2:21", oldDuration: "1:46", file: "v2-05-bevor-du-die-wuetende-nachricht-sendest.mp3", oldFile: "05-bevor-du-die-wuetende-nachricht-sendest.mp3", chapter: "Kapitel 4", tools: [9, 10] },
+  { number: 6, title: "Wenn du im Streit leer wirst", situation: "Wenn die Worte weg sind und du nur noch nickst.", duration: "2:08", oldDuration: "1:52", file: "v2-06-wenn-du-im-streit-leer-wirst.mp3", oldFile: "06-wenn-du-im-streit-leer-wirst.mp3", chapter: "Kapitel 3", tools: [8, 7, 6] },
+  { number: 7, title: "Ein Bedürfnis ohne Angriff aussprechen", situation: "Für das Gespräch, das du morgen führen willst.", duration: "1:59", oldDuration: "1:55", file: "v2-07-ein-beduerfnis-ohne-angriff-aussprechen.mp3", oldFile: "07-ein-beduerfnis-ohne-angriff-aussprechen.mp3", chapter: "Kapitel 11", tools: [23, 24] }
 ]);
 
 const CHECK_QUESTIONS = Object.freeze([
-  { key: "tempo", label: "Tempo", options: [
-    { color: "gruen", title: "Beweglich", text: "Ich kann mehrere Deutungen nebeneinander halten." },
-    { color: "gelb", title: "Schnell oder kreisend", text: "Eine Deutung fühlt sich zwingend an." },
-    { color: "rot", title: "Zäh oder leer", text: "Die Gedanken sind weit weg oder kaum greifbar." }
+  { key: "tempo", label: "Tempo der Gedanken", options: [
+    { color: "gelb", title: "Es rast", text: "Alles dreht sich um eine Erklärung, und die fühlt sich zwingend an." },
+    { color: "rot", title: "Zäh oder leer", text: "Ich fühle wenig, alles ist gleich weit weg." },
+    { color: "gruen", title: "Beweglich", text: "Ich halte mehrere Erklärungen für möglich." }
   ]},
   { key: "atem", label: "Atem", options: [
-    { color: "gruen", title: "Im Bauch", text: "Der Atem fließt ohne Mühe." },
-    { color: "gelb", title: "Hoch in der Brust", text: "Der Atem ist eher kurz oder angespannt." },
-    { color: "rot", title: "Flach oder kaum da", text: "Ich nehme ihn fast nicht wahr." }
+    { color: "gelb", title: "Oben in der Brust", text: "Er ist kurz und angespannt." },
+    { color: "rot", title: "Flach", text: "Ich merke ihn kaum." },
+    { color: "gruen", title: "Bis in den Bauch", text: "Er geht von selbst." }
   ]},
-  { key: "spannung", label: "Spannung", options: [
-    { color: "gruen", title: "Locker", text: "Kiefer, Schultern und Bauchdecke sind weich." },
-    { color: "gelb", title: "Fest", text: "Kiefer, Schultern oder Bauchdecke halten Spannung." },
-    { color: "rot", title: "Starr oder fern", text: "Der Körper wirkt still, schwer oder weit weg." }
+  { key: "spannung", label: "Kiefer und Schultern", options: [
+    { color: "gelb", title: "Fest", text: "Der Kiefer ist hart, Schultern oder Bauch sind angespannt." },
+    { color: "rot", title: "Weit weg", text: "Ich spüre meinen Körper kaum." },
+    { color: "gruen", title: "Locker", text: "Ich kann die Schultern fallen lassen." }
   ]},
-  { key: "impuls", label: "Impuls", options: [
-    { color: "gruen", title: "Kein Drang", text: "Ich kann zuhören, abwägen oder warten." },
-    { color: "gelb", title: "Etwas tun", text: "Schreiben, nachsehen, fragen oder reagieren." },
-    { color: "rot", title: "Nichts mehr", text: "Ich möchte weg, schweigen oder gar nichts tun." }
+  { key: "impuls", label: "Drang", options: [
+    { color: "gelb", title: "Sofort etwas tun", text: "Fragen, nachsehen oder schreiben." },
+    { color: "rot", title: "Gar nichts mehr", text: "Ich sage „ist schon okay“ und meine nichts damit." },
+    { color: "gruen", title: "Ich kann warten", text: "Ich könnte auch eine Antwort hören, die mir nicht gefällt." }
   ]}
 ]);
 
 const DEFAULT_STATE = Object.freeze({
+  version: STATE_VERSION,
   currentDay: 1,
   selectedDay: null,
   completedDays: [],
@@ -56,7 +62,9 @@ const DEFAULT_STATE = Object.freeze({
   usedTools: [],
   dayNotes: {},
   dayReflections: {},
+  dayFields: {},
   toolEntries: {},
+  archive: null,
   drafts: { unsent: "" },
   checkDraft: {},
   lastCheck: null,
@@ -83,21 +91,84 @@ function cloneDefault() {
   return JSON.parse(JSON.stringify(DEFAULT_STATE));
 }
 
+// Als Funktionen, nicht als const: loadState() läuft schon weiter oben beim Start
+function isObject(value) { return Boolean(value) && typeof value === "object" && !Array.isArray(value); }
+function asObject(value) { return isObject(value) ? value : {}; }
+function asList(value) { return Array.isArray(value) ? value : []; }
+function numbersUpTo(value, max) { return [...new Set(asList(value).map(Number))].filter((n) => Number.isInteger(n) && n >= 1 && n <= max).sort((a, b) => a - b); }
+
+function normalizeState(saved) {
+  return {
+    ...cloneDefault(),
+    ...saved,
+    completedDays: numbersUpTo(saved.completedDays, 21),
+    favoriteTools: numbersUpTo(saved.favoriteTools, 30),
+    usedTools: numbersUpTo(saved.usedTools, 30),
+    checkHistory: asList(saved.checkHistory),
+    drafts: { ...DEFAULT_STATE.drafts, ...asObject(saved.drafts) },
+    dayNotes: asObject(saved.dayNotes),
+    dayReflections: asObject(saved.dayReflections),
+    dayFields: asObject(saved.dayFields),
+    toolEntries: asObject(saved.toolEntries),
+    checkDraft: asObject(saved.checkDraft),
+    timers: asObject(saved.timers),
+    selectedDay: Number.isInteger(saved.selectedDay) && content.days[saved.selectedDay - 1] ? saved.selectedDay : null,
+    lastCheck: ["gelb", "rot", "gruen"].includes(asObject(saved.lastCheck).color) ? saved.lastCheck : null
+  };
+}
+
+function entryText(entry) {
+  const parts = typeof entry === "string" ? [entry] : Object.values(asObject(entry));
+  return parts.filter((part) => typeof part === "string" && part.trim()).join("\n");
+}
+
+// Stand der ersten Ausgabe (22 Tools) einmalig auf die neue Zählung bringen
+function migrateState(saved) {
+  if (Number(saved.version) >= STATE_VERSION) return saved;
+  const target = Object.fromEntries(content.firstEdition.tools.map((tool) => [tool.number, tool.to]));
+  const mapList = (list) => numbersUpTo(numbersUpTo(list, 22).map((n) => target[n]).filter(Boolean), 30);
+  const mapKeys = (object) => Object.fromEntries(Object.entries(asObject(object)).filter(([n]) => target[n]).map(([n, value]) => [target[n], value]));
+  const archive = { tools: {}, days: {} };
+  for (const tool of content.firstEdition.tools) {
+    const text = entryText(asObject(saved.toolEntries)[tool.number]);
+    if (!tool.to && text) archive.tools[tool.number] = text;
+  }
+  for (const day of content.firstEdition.days) {
+    const answer = entryText(asObject(saved.dayReflections)[day.number]);
+    const note = entryText(asObject(saved.dayNotes)[day.number]);
+    if (answer || note) archive.days[day.number] = { answer, note };
+  }
+  const timers = Object.fromEntries(Object.entries(mapKeys(saved.timers)).filter(([, timer]) => isObject(timer) && !timer.finished && timer.endAt > Date.now()));
+  const hasArchive = Object.keys(archive.tools).length + Object.keys(archive.days).length > 0;
+  return {
+    ...saved,
+    version: STATE_VERSION,
+    favoriteTools: mapList(saved.favoriteTools),
+    usedTools: mapList(saved.usedTools),
+    toolEntries: mapKeys(saved.toolEntries),
+    timers,
+    dayNotes: {},
+    dayReflections: {},
+    dayFields: {},
+    archive: hasArchive ? archive : null
+  };
+}
+
 function loadState() {
+  let raw = null;
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (!saved || typeof saved !== "object") return cloneDefault();
-    return {
-      ...cloneDefault(),
-      ...saved,
-      drafts: { ...DEFAULT_STATE.drafts, ...(saved.drafts || {}) },
-      dayNotes: saved.dayNotes || {},
-      dayReflections: saved.dayReflections || {},
-      toolEntries: saved.toolEntries || {},
-      checkDraft: saved.checkDraft || {},
-      timers: saved.timers || {}
-    };
-  } catch {
+    raw = localStorage.getItem(STORAGE_KEY);
+    const saved = JSON.parse(raw || "null");
+    if (!isObject(saved)) return cloneDefault();
+    const next = normalizeState(migrateState(saved));
+    if (!(Number(saved.version) >= STATE_VERSION)) {
+      if (!localStorage.getItem(BACKUP_KEY)) localStorage.setItem(BACKUP_KEY, raw);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    }
+    return next;
+  } catch (error) {
+    console.error("Gespeicherter Stand nicht lesbar", error);
+    try { if (raw && !localStorage.getItem(BACKUP_KEY)) localStorage.setItem(BACKUP_KEY, raw); } catch { /* Speicher nicht verfügbar */ }
     return cloneDefault();
   }
 }
@@ -150,7 +221,7 @@ function nextOpenDay() {
 function render() {
   const route = routeFromHash();
   setActiveNavigation(route);
-  const renderers = { today: renderToday, check: renderCheck, days: renderDays, tools: renderTools, audios: renderAudios, sources: renderSources };
+  const renderers = { today: renderToday, check: renderCheck, days: renderDays, tools: renderTools, audios: renderAudios, sources: renderSources, ausgabe: renderFirstEdition };
   app.innerHTML = `<section class="view">${renderers[route]()}</section>`;
   app.dataset.currentRoute = route;
   if (route === "sources") renderSourceList();
@@ -160,22 +231,23 @@ function render() {
 function resultCopy(color) {
   return {
     gruen: {
-      label: "Eher Grün",
-      title: "Du kannst gerade sortieren.",
-      text: "Reden, klären, entscheiden und planen sind jetzt möglich. Nutze diesen Zustand zum Vorbereiten – nicht erst mitten im Sturm.",
-      tools: [19, 21, 22]
+      label: "Grün",
+      title: "Du kannst es ansprechen.",
+      text: "Einmal und mit einem Satz, der nichts unterstellt.",
+      quotes: [["In der Beziehung", "„Du warst heute stiller als sonst. Ist etwas, oder war es einfach ein langer Tag?“"], ["Beim Kennenlernen", "„Ich habe ein paar Tage nichts von dir gehört. Hast du am Wochenende Lust auf ein Treffen?“"]],
+      tools: [[21, "Wenn du nicht weißt, ob es Kopfkino ist"], [24, "Für ein größeres Thema"], [26, "Wenn die Antwort ausweicht"], [29, "Wenn du für später vorsorgen willst"]]
     },
     gelb: {
-      label: "Eher Gelb",
-      title: "Erst regulieren, dann reagieren.",
-      text: "Dein Denken wirkt schnell und eng. Nimm genau ein Werkzeug zu Ende und verschiebe Nachrichten oder wichtige Gespräche.",
-      tools: [1, 7, 17]
+      label: "Gelb",
+      title: "Ein Tool, dann eine Stunde.",
+      text: "Frag jetzt nicht, sieh nicht nach und schreib nicht. Mach ein Tool zu Ende. Danach wartest du eine Stunde, auch wenn es dir schon besser geht.",
+      tools: [[1, "Wenn du nicht weißt, womit anfangen"], [9, "Wenn du wütend bist"], [13, "Wenn deine Hand schon zum Handy geht"], [12, "Wenn dein Kopf Erklärungen liefert"]]
     },
     rot: {
-      label: "Eher Rot",
-      title: "Weniger Worte, etwas Bewegung.",
-      text: "Erwarte nicht sofort Grün. Wärme, Licht, ein anderer Raum oder Summen können den Weg über Gelb öffnen. Keine Gespräche, die eine Antwort erzwingen.",
-      tools: [13, 14]
+      label: "Rot",
+      title: "Kein Gespräch. Bewegung und Wärme.",
+      text: "Du musst jetzt nichts klären. Danach kann es anfangen zu rasen. Dann bist du auf Gelb und nimmst das lange Ausatmen.",
+      tools: [[7, "Wenn du aufstehen kannst"], [2, "Wenn du kurz allein bist"], [6, "Wenn du am Tisch sitzen bleibst"], [8, "Wenn jemand eine Antwort will"]]
     }
   }[color];
 }
@@ -187,22 +259,22 @@ function renderToday() {
   return `
     <div class="home-grid">
       <article class="book-card">
-        <img class="book-cover" src="assets/book-cover-v1.png" width="1024" height="1536" alt="Buchcover Overthinking beim Dating und in Beziehungen von Lea Hoffmann">
+        <img class="book-cover" src="assets/book-cover-v2.jpg" width="640" height="907" alt="Buchcover: Overthinking beim Dating und in Beziehungen, Lea Hoffmann">
         <div class="book-card-copy">
           <p class="eyebrow">Begleit-App zum Buch</p>
-          <h2>Overthinking beim Dating und in Beziehungen</h2>
-          <p>Das Buch erklärt das Warum. Hier setzt du Ampel, Werkzeuge und 21 Tage praktisch ein.</p>
+          <h2>Raus aus dem Gedankenkarussell</h2>
+          <p>Overthinking beim Dating und in Beziehungen, von Lea Hoffmann. Hier hast du die Ampel, alle 30 Tools und die 21 Tage zur Hand.</p>
         </div>
       </article>
 
       <article class="glass-card hero-card">
-        <p class="eyebrow">Tempo · Atem · Spannung · Impuls</p>
-        <h1>Was ist gerade möglich?</h1>
-        <p class="lede">Vier kurze Fragen. Dann bekommst du Werkzeuge, die zu deinem jetzigen Zustand passen.</p>
+        <p class="eyebrow">Erst die Farbe, dann das Tool</p>
+        <h1>Rast es in dir, oder ist alles leer?</h1>
+        ${quickColors()}
         ${last ? `<div class="state-summary"><span class="state-dot ${state.lastCheck.color}"></span><strong>${last.label}</strong><span class="quiet-copy">zuletzt geprüft</span></div>` : ""}
         <div class="button-row">
-          <button class="button primary" type="button" data-route="check">Ampel-Check starten</button>
-          ${last ? `<button class="button secondary" type="button" data-tool="${last.tools[0]}">Passendes Tool öffnen</button>` : ""}
+          <button class="button primary" type="button" data-new-check>Unsicher? Vier kurze Fragen</button>
+          ${last ? `<button class="button secondary" type="button" data-tool="${last.tools[0][0]}">Tool ${last.tools[0][0]} öffnen</button>` : ""}
         </div>
       </article>
 
@@ -215,9 +287,9 @@ function renderToday() {
       </article>
 
       <article class="glass-card quick-note">
-        <p class="eyebrow">Vorbereitet für später</p>
+        <p class="eyebrow">Tool 10</p>
         <h3>Ungesendet</h3>
-        <p>Schreib hier, was gerade nicht in einen Chat gehört. Es wird weder verschickt noch hochgeladen.</p>
+        <p>Schreib den einen Satz hierhin statt in den Chat. Niemand bekommt ihn. Morgen um zehn liest du ihn noch einmal.</p>
         <textarea data-draft="unsent" aria-label="Ungesendeter Nachrichtenentwurf" placeholder="Hier darf es stehen, ohne gesendet zu werden …">${escapeHtml(state.drafts.unsent)}</textarea>
         <div class="button-row"><button class="text-button" type="button" data-clear-draft="unsent">Entwurf leeren</button></div>
         <p class="save-hint">Automatisch nur in diesem Browser gespeichert</p>
@@ -225,25 +297,31 @@ function renderToday() {
 
       <article class="glass-card audio-callout">
         <div>
-          <p class="eyebrow">Neu · Sieben geführte Impulse</p>
+          <p class="eyebrow">Sieben kurze Audios</p>
           <h3>Wenn Lesen gerade zu viel ist</h3>
-          <p>Wähle die Situation, die dich gerade beschäftigt. Jede Folge verbindet eine kurze Regulation mit den passenden Kapiteln und Werkzeugen im Buch.</p>
+          <p>Such dir die Situation aus, in der du gerade steckst, und hör zu.</p>
         </div>
         <button class="button primary" type="button" data-route="audios">Audios für typische Situationen</button>
       </article>
     </div>`;
 }
 
+function quickColors() {
+  return `<div class="quick-colors">
+    ${[["gelb", "Es rast", "Gelb"], ["rot", "Alles ist leer", "Rot"], ["gruen", "Beides nicht", "Grün, wenn du mehrere Erklärungen für möglich hältst"]].map(([color, title, text]) => `<button class="choice ${color}" type="button" data-quick-color="${color}"><span><strong>${title}</strong><span>${text}</span></span></button>`).join("")}
+  </div>`;
+}
+
 function renderCheck() {
   const answered = Object.keys(state.checkDraft).filter((key) => state.checkDraft[key]).length;
-  const result = state.lastCheck?.answers && JSON.stringify(state.lastCheck.answers) === JSON.stringify(state.checkDraft)
-    ? resultCopy(state.lastCheck.color)
-    : null;
+  const result = state.lastCheck && (state.lastCheck.quick || JSON.stringify(state.lastCheck.answers) === JSON.stringify(state.checkDraft));
+  if (result && state.lastCheck.quick) return renderCheckResult(state.lastCheck.color) + safetyCard();
   return `
     <div class="check-intro">
-      <p class="eyebrow">Regulations-Ampel · Kapitel 7</p>
-      <h1>Erst die Farbe, dann das Werkzeug</h1>
-      <p class="lede">Die Ampel beschreibt deinen Zustand; sie stellt keine Diagnose. Wähle jeweils, was gerade am ehesten passt.</p>
+      <p class="eyebrow">Die Ampel · Kapitel 1 im Buch</p>
+      <h1>Erst die Farbe, dann das Tool</h1>
+      <p class="lede">Tippe an, was gerade am ehesten passt. Im Zweifel gilt das Erste, das dir einfällt.</p>
+      <p class="quiet-copy">Benutz die Ampel höchstens zweimal am Tag und nur, wenn du gerade etwas tun willst. Sie ist kein Test und keine Diagnose.</p>
     </div>
     <div class="check-grid">
       ${CHECK_QUESTIONS.map((question, index) => `
@@ -261,7 +339,8 @@ function renderCheck() {
       <span class="quiet-copy">${answered} von 4 beantwortet</span>
       <button class="button primary" type="button" data-evaluate-check ${answered < 4 ? "disabled" : ""}>Einordnen</button>
     </div>
-    ${result ? renderCheckResult(state.lastCheck.color) : ""}`;
+    ${result ? renderCheckResult(state.lastCheck.color) : ""}
+    ${safetyCard()}`;
 }
 
 function renderCheckResult(color) {
@@ -271,20 +350,41 @@ function renderCheckResult(color) {
       <p class="result-kicker">${copy.label}</p>
       <h2>${copy.title}</h2>
       <p>${copy.text}</p>
-      <p class="quiet-copy">Gemischte Signale sind normal. Wenn diese Tendenz nicht passt, vertraue deiner eigenen Wahrnehmung.</p>
+      ${(copy.quotes || []).map(([label, quote]) => `<p class="tool-quote"><small>${label}</small>${quote}</p>`).join("")}
       <div class="tool-suggestions">
-        ${copy.tools.map((number) => {
-          const tool = content.tools[number - 1];
-          return `<button class="button secondary" type="button" data-tool="${number}">Tool ${number} · ${escapeHtml(tool.title)}</button>`;
-        }).join("")}
+        ${copy.tools.map(([number, hint]) => `<button class="suggestion" type="button" data-tool="${number}"><small>${hint}</small><strong>Tool ${number} · ${escapeHtml(content.tools[number - 1].title)}</strong></button>`).join("")}
       </div>
+      ${color === "gelb" ? `<section class="hour-block">
+        <h3>Danach: eine Stunde</h3>
+        <p>Leg das Handy in einen anderen Raum, wenn es geht, und nimm dir etwas vor, bei dem du denken musst. Die App klingelt nicht, stell dir dafür den Küchenwecker.</p>
+        ${timerBlock("stunde", 3600, "1 Stunde")}
+        <h3>Nach der Stunde: die Kontrollfrage</h3>
+        <p class="tool-quote">„Will ich fragen, damit das Gefühl aufhört?“</p>
+        <details><summary>Ja</summary><p>Dann fragst du heute nicht mehr. Stell dir die Frage morgen Vormittag noch einmal. Willst du es dann immer noch wissen, fragst du, einmal.</p></details>
+        <details><summary>Nein, ich will wirklich wissen, was los ist</summary><p>Dann bist du auf Grün und kannst es ansprechen.</p><button class="button secondary" type="button" data-quick-color="gruen">Weiter zu Grün</button></details>
+      </section>` : ""}
       <div class="button-row" style="margin-top:1rem"><button class="text-button" type="button" data-new-check>Neu prüfen</button></div>
     </article>`;
+}
+
+function safetyCard() {
+  return `<article class="glass-card safety-card"><strong>Wenn es mehr ist als ein schwerer Abend</strong><p class="quiet-copy">Die App ersetzt keine ärztliche oder psychotherapeutische Behandlung. Erste Adresse ist deine Hausarztpraxis, Therapieplätze vermittelt in Deutschland die <a href="tel:116117">116117</a>. TelefonSeelsorge, rund um die Uhr, kostenfrei und anonym: <a href="tel:08001110111">0800 111 0 111</a>, <a href="tel:08001110222">0800 111 0 222</a> oder <a href="tel:116123">116 123</a>. Bedroht oder kontrolliert dich jemand: Hilfetelefon <a href="tel:116016">116 016</a> für Frauen, <a href="tel:08001239900">0800 123 99 00</a> für Männer. In akuter Gefahr <a href="tel:110">110</a>, bei Lebensgefahr <a href="tel:112">112</a>.</p></article>`;
+}
+
+function setQuickColor(color) {
+  clearFinishedTimer("stunde");
+  const check = { color, quick: true, at: new Date().toISOString() };
+  state.checkDraft = {};
+  state.lastCheck = check;
+  state.checkHistory = [check, ...state.checkHistory].slice(0, 30);
+  saveState();
+  go("check");
 }
 
 function evaluateCheck() {
   const answers = CHECK_QUESTIONS.map((question) => state.checkDraft[question.key]);
   if (answers.some((answer) => !answer)) return;
+  clearFinishedTimer("stunde");
   const counts = answers.reduce((all, color) => ({ ...all, [color]: (all[color] || 0) + 1 }), {});
   let color = "gelb";
   if ((counts.rot || 0) >= 2) color = "rot";
@@ -301,12 +401,12 @@ function evaluateCheck() {
 function renderDays() {
   if (state.selectedDay) return renderDayDetail(Number(state.selectedDay));
   const done = completedCount();
-  const weeks = [...new Set(content.days.map((day) => day.week))];
+  const weeks = [1, 2, 3];
   return `
     <div>
-      <p class="eyebrow">Anhang A im Buch</p>
+      <p class="eyebrow">Das Workbook im Buch</p>
       <h1>Das 21-Tage-Workbook</h1>
-      <p class="lede">Eine Übung pro Tag, zwei feste Ruhetage. Du machst dort weiter, wo du stehengeblieben bist.</p>
+      <p class="lede">Ein kleiner Schritt am Tag, wenige Minuten. Tag 7 und Tag 14 sind Ruhetage. Lässt du einen Tag aus, machst du am nächsten dort weiter.</p>
     </div>
     <article class="glass-card days-summary">
       <div class="days-progress"><strong>${done}</strong><span>von 21 Tagen markiert</span></div>
@@ -316,10 +416,10 @@ function renderDays() {
       </div>
     </article>
     <div class="week-list">
-      ${weeks.map((week, index) => `
+      ${weeks.map((week) => `
         <section class="glass-card week-block">
-          <p class="eyebrow">Woche ${index + 1}</p>
-          <h2>${escapeHtml(titleCase(week))}</h2>
+          <p class="eyebrow">Woche ${week}</p>
+          <h2>${escapeHtml(content.days.find((day) => day.week === week).weekTitle)}</h2>
           <div class="week-days">
             ${content.days.filter((day) => day.week === week).map((day) => `
               <button class="week-day ${state.completedDays.includes(day.number) ? "is-done" : ""}" type="button" data-day="${day.number}">
@@ -330,9 +430,7 @@ function renderDays() {
     </div>`;
 }
 
-function titleCase(value) {
-  return value.toLowerCase().replace(/(^|\s)(\p{L})/gu, (match, space, letter) => space + letter.toUpperCase());
-}
+
 
 function renderDayDetail(number) {
   const day = content.days[number - 1];
@@ -340,16 +438,19 @@ function renderDayDetail(number) {
   return `
     <button class="text-button" type="button" data-days-overview>← Alle 21 Tage</button>
     <article class="glass-card day-detail">
-      <div class="day-detail-head"><div><p class="eyebrow">${escapeHtml(titleCase(day.week))}</p><h1>Tag ${day.number} · ${escapeHtml(day.title)}</h1></div>${day.restDay ? '<span class="day-badge">Ruhetag</span>' : ""}</div>
+      <div class="day-detail-head"><div><p class="eyebrow">Woche ${day.week} · ${escapeHtml(day.weekTitle)}</p><h1>Tag ${day.number} · ${escapeHtml(day.title)}</h1></div>${day.restDay ? '<span class="day-badge">Ruhetag</span>' : ""}</div>
       <span class="chapter-link">Im Buch: ${escapeHtml(day.chapter)}</span>
-      <section class="day-section"><h3>Impuls</h3><p>${escapeHtml(day.impulse)}</p><p class="benefit">Das bringt es dir: ${escapeHtml(day.impulseBenefit)}</p></section>
-      <section class="day-section"><h3>Übung</h3><p>${escapeHtml(day.exercise)}</p><p class="benefit">Das bringt es dir: ${escapeHtml(day.exerciseBenefit)}</p></section>
-      <section class="day-section"><h3>Reflexionsfrage</h3><p>${escapeHtml(day.reflection)}</p><p class="benefit">Das bringt es dir: ${escapeHtml(day.reflectionBenefit)}</p></section>
+      <section class="day-section"><h3>Darum geht es</h3><p>${escapeHtml(day.impulse)}</p><p class="benefit">${escapeHtml(day.impulseBenefit)}</p></section>
+      <section class="day-section"><h3>Dein Schritt</h3><p>${escapeHtml(day.exercise)}</p><p class="benefit">${escapeHtml(day.exerciseBenefit)}</p>
+        <div class="audio-tools">${number === 1 ? '<button class="chip" type="button" data-route="check">Ampel öffnen</button>' : ""}${day.tools.map((tool) => `<button class="chip" type="button" data-tool="${tool}">Tool ${tool} · ${escapeHtml(content.tools[tool - 1].title)}</button>`).join("")}${number === 21 ? '<button class="chip" type="button" data-route="tools">Alle 30 Tools</button>' : ""}</div></section>
       <section class="day-reflection">
-        <label for="reflection-${number}"><strong>Deine Antwort</strong></label>
-        <textarea id="reflection-${number}" data-day-reflection="${number}" placeholder="Du kannst das Feld leer lassen.">${escapeHtml(state.dayReflections[number] || "")}</textarea>
-        <label for="notes-${number}" style="display:block;margin-top:.8rem"><strong>Deine Notizen</strong></label>
-        <textarea id="notes-${number}" data-day-note="${number}" placeholder="Was möchtest du festhalten?">${escapeHtml(state.dayNotes[number] || "")}</textarea>
+        <h3>Zum Ausfüllen</h3>
+        ${day.fields.map((label, index) => `<label for="field-${number}-${index}">${escapeHtml(label)}</label><textarea class="short" rows="1" id="field-${number}-${index}" data-day-field="${number}" data-field-index="${index}">${escapeHtml(asObject(state.dayFields[number])[index] || "")}</textarea>`).join("")}
+      </section>
+      <section class="day-reflection">
+        <label for="reflection-${number}"><strong>Frage für den Abend:</strong> ${escapeHtml(day.reflection)}</label>
+        <textarea id="reflection-${number}" data-day-reflection="${number}" placeholder="Weißt du nichts, lass es leer.">${escapeHtml(state.dayReflections[number] || "")}</textarea>
+        <p class="benefit">${escapeHtml(day.reflectionBenefit)}</p>
         <p class="save-hint">Automatisch nur in diesem Browser gespeichert</p>
       </section>
       <div class="button-row" style="margin-top:1rem"><button class="button ${done ? "secondary" : "primary"}" type="button" data-complete-day="${number}">${done ? "Markierung entfernen" : "Diesen Tag markieren"}</button></div>
@@ -358,10 +459,7 @@ function renderDayDetail(number) {
 }
 
 function toolStates(number) {
-  if ([13, 14].includes(number)) return ["rot"];
-  if ([21, 22].includes(number)) return ["gruen"];
-  if (number === 19) return ["gelb", "gruen"];
-  return ["gelb"];
+  return [content.tools[number - 1].color];
 }
 
 function stateLabel(color) {
@@ -370,30 +468,35 @@ function stateLabel(color) {
 
 function toolMatches(tool) {
   const filterMatch = toolFilter === "all" || (toolFilter === "favorites" ? state.favoriteTools.includes(tool.number) : toolStates(tool.number).includes(toolFilter));
-  const haystack = `${tool.number} ${tool.title} ${tool.summary} ${tool.chapter}`.toLowerCase();
+  const haystack = `${tool.number} ${tool.title} ${tool.summary} ${tool.when} Kapitel ${tool.chapter} ${tool.chapterTitle}`.toLowerCase();
   return filterMatch && haystack.includes(toolQuery.toLowerCase());
 }
 
 function renderTools() {
   const tools = content.tools.filter(toolMatches);
   return `
-    <div><p class="eyebrow">Kapitel 12 im Buch</p><h1>Die SOS-Toolbox</h1><p class="lede">Erst die Farbe, dann genau ein Werkzeug. Die Sterne zeigen, wie gut das Werkzeug im Buch belegt ist.</p></div>
-    <input id="tool-search" type="search" value="${escapeHtml(toolQuery)}" placeholder="Werkzeug suchen" aria-label="Werkzeuge durchsuchen" style="margin-top:1rem">
-    <div class="filter-bar" aria-label="Werkzeuge filtern">
-      ${[["all","Alle"],["gruen","Grün"],["gelb","Gelb"],["rot","Rot"],["favorites","Favoriten"]].map(([value,label]) => `<button class="chip ${toolFilter === value ? "is-active" : ""}" type="button" data-tool-filter="${value}">${label}</button>`).join("")}
+    <div><p class="eyebrow">Alle 30 Tools aus dem Buch</p><h1>Die SOS-Toolbox</h1><p class="lede">Such deine Farbe, nimm ein Tool und mach es zu Ende.</p>
+      <details class="star-info"><summary>Was die Sterne heißen</summary><p class="quiet-copy">★★★ Es gibt kontrollierte Studien oder Auswertungen mehrerer Studien. ★★ Das Prinzip dahinter ist belegt. ★ Erfahrung, bisher ohne Studie.</p></details>
+      <button class="text-button" type="button" data-route="ausgabe">Andere Nummern in deinem Buch? Du hast die erste Ausgabe</button></div>
+    <input id="tool-search" type="search" value="${escapeHtml(toolQuery)}" placeholder="Tool suchen" aria-label="Tools durchsuchen" style="margin-top:1rem">
+    <div class="filter-bar" aria-label="Tools filtern">
+      ${[["all","Alle"],["gelb","Gelb"],["rot","Rot"],["gruen","Grün"],["favorites","Favoriten"]].map(([value,label]) => `<button class="chip ${toolFilter === value ? "is-active" : ""}" type="button" data-tool-filter="${value}">${label}</button>`).join("")}
     </div>
     <div class="tool-grid" id="tool-list">${renderToolCards(tools)}</div>`;
 }
 
 function renderToolCards(tools) {
-  if (!tools.length) return '<p class="quiet-copy">Keine passenden Werkzeuge gefunden.</p>';
-  return tools.map((tool) => `
+  if (!tools.length) return '<p class="quiet-copy">Kein passendes Tool gefunden.</p>';
+  const grouped = ["gelb", "rot", "gruen"].includes(toolFilter);
+  const sorted = grouped ? [...tools].sort((x, y) => x.order - y.order) : tools;
+  return sorted.map((tool, index) => `
+    ${grouped && tool.group && tool.group !== sorted[index - 1]?.group ? `<h2 class="tool-group">${escapeHtml(tool.group)}</h2>` : ""}
     <article class="tool-card">
       <span class="tool-number">${tool.number}</span>
       <div>
         <h3>${escapeHtml(tool.title)}</h3>
         <p>${escapeHtml(tool.summary)}</p>
-        <div class="tool-meta"><span class="evidence" aria-label="${tool.stars} von 3 Evidenzsternen">${"★".repeat(tool.stars)}${"☆".repeat(3 - tool.stars)}</span>${toolStates(tool.number).map((color) => `<span class="state-pill ${color}">${stateLabel(color)}</span>`).join("")}</div>
+        <div class="tool-meta"><span class="evidence" aria-label="${tool.stars} von 3 Sternen">${"★".repeat(tool.stars)}${"☆".repeat(3 - tool.stars)}</span>${toolStates(tool.number).map((color) => `<span class="state-pill ${color}">${stateLabel(color)}</span>`).join("")}</div>
         <button class="tool-open" type="button" data-tool="${tool.number}">Anwenden</button>
       </div>
       <button class="favorite-button ${state.favoriteTools.includes(tool.number) ? "is-active" : ""}" type="button" data-favorite-tool="${tool.number}" aria-label="${state.favoriteTools.includes(tool.number) ? "Aus Favoriten entfernen" : "Als Favorit markieren"}" aria-pressed="${state.favoriteTools.includes(tool.number)}">★</button>
@@ -403,10 +506,11 @@ function renderToolCards(tools) {
 function renderAudios() {
   return `
     <div class="audio-intro">
-      <p class="eyebrow">7 geführte Audio-Impulse</p>
+      <p class="eyebrow">Sieben kurze Audios</p>
       <h1>Audios für typische Situationen</h1>
-      <p class="lede">Wähle, was gerade wirklich passiert. Jede Folge hilft dir zuerst beim Regulieren und verweist hörbar auf die passenden Kapitel und Werkzeuge im Buch.</p>
-      <p class="quiet-copy">Die Audios starten nur nach deinem Tipp. Beim ersten Start wird die jeweilige Folge zugleich für spätere Offline-Nutzung gespeichert.</p>
+      <p class="lede">Such dir aus, was gerade passiert. Jedes Audio führt dich durch einen ersten Schritt und nennt das passende Kapitel und die Tools.</p>
+      <p class="quiet-copy">Die Audios starten nur nach deinem Tipp. Beim ersten Start wird das Audio auch für später ohne Internet gespeichert.</p>
+      ${AUDIOS_NEU ? "" : '<p class="quiet-copy"><strong>Hinweis:</strong> Gesprochen werden noch die Nummern der ersten Ausgabe. Es gelten die Nummern, die unter dem Audio stehen.</p>'}
     </div>
     <div class="audio-grid">
       ${AUDIO_EPISODES.map((episode) => {
@@ -416,9 +520,9 @@ function renderAudios() {
             <header class="audio-card-head">
               <span class="audio-number">${episode.number}</span>
               <div><h2>${escapeHtml(episode.title)}</h2><p class="audio-card-copy">${escapeHtml(episode.situation)}</p></div>
-              <span class="audio-duration">${episode.duration} Min.</span>
+              <span class="audio-duration">${AUDIOS_NEU ? episode.duration : episode.oldDuration} Min.</span>
             </header>
-            <audio class="audio-player" controls preload="metadata" src="audio/${escapeHtml(episode.file)}" aria-label="Audio ${episode.number}: ${escapeHtml(episode.title)}">Dein Browser kann dieses Audio nicht abspielen.</audio>
+            <audio class="audio-player" controls preload="metadata" src="audio/${escapeHtml(AUDIOS_NEU ? episode.file : episode.oldFile)}" aria-label="Audio ${episode.number}: ${escapeHtml(episode.title)}">Dein Browser kann dieses Audio nicht abspielen.</audio>
             <p class="audio-reference"><strong>Im Buch:</strong> ${episode.chapter} · ${episodeTools.map((tool) => `Tool ${tool.number} „${escapeHtml(tool.title)}“`).join(" · ")}</p>
             <div class="audio-tools">${episodeTools.map((tool) => `<button class="chip" type="button" data-tool="${tool.number}">Tool ${tool.number} öffnen</button>`).join("")}</div>
           </article>`;
@@ -428,14 +532,35 @@ function renderAudios() {
 
 function renderSources() {
   return `
-    <div><p class="eyebrow">66 wissenschaftliche Arbeiten</p><h1>Die Belege zum Buch</h1><p class="lede">Exakte Kurzangaben aus dem Manuskript, nach Kapiteln filterbar und direkt recherchierbar.</p></div>
+    <div><p class="eyebrow">${content.sources.length} wissenschaftliche Arbeiten</p><h1>Die Belege zum Buch</h1><p class="lede">Alle Studien aus dem Buch, nach Kapiteln, mit Link zur Arbeit.</p></div>
     <div class="sources-toolbar">
-      <input id="source-search" type="search" value="${escapeHtml(sourceQuery)}" placeholder="Autor, Titel oder Zeitschrift suchen" aria-label="Belege durchsuchen">
-      <select id="source-chapter" aria-label="Nach Kapitel filtern"><option value="all">Alle Kapitel</option>${Array.from({length:11},(_,index)=>`<option value="${index+1}" ${String(sourceChapter)===String(index+1)?"selected":""}>Kapitel ${index+1}</option>`).join("")}</select>
+      <input id="source-search" type="search" value="${escapeHtml(sourceQuery)}" placeholder="Name, Titel oder Zeitschrift suchen" aria-label="Belege durchsuchen">
+      <select id="source-chapter" aria-label="Nach Kapitel filtern"><option value="all">Alle Kapitel</option>${Object.entries(content.chapters).map(([number, title]) => `<option value="${number}" ${String(sourceChapter) === number ? "selected" : ""}>${number} · ${escapeHtml(title)}</option>`).join("")}</select>
     </div>
     <p class="source-count" id="source-count"></p>
     <div class="source-list" id="source-list"></div>
-    <article class="glass-card safety-card"><strong>Wichtig</strong><p class="quiet-copy">Die App ordnet keine Symptome medizinisch ein und ersetzt keine Behandlung. Bei anhaltender Taubheit, Antriebslosigkeit oder dem Gefühl, neben dir zu stehen, wende dich an eine ärztliche oder psychotherapeutische Stelle. In Deutschland: 116117; bei Lebensgefahr 112.</p></article>`;
+    ${safetyCard()}`;
+}
+
+function renderFirstEdition() {
+  const first = content.firstEdition;
+  const archive = state.archive;
+  const row = (tool) => {
+    const now = content.tools[(tool.to || tool.near) - 1];
+    return `<li class="edition-row"><span class="edition-old">${tool.number}</span><div><small>${escapeHtml(tool.title)}</small>
+      ${tool.to ? `<button class="edition-new" type="button" data-tool="${now.number}">Jetzt Tool ${now.number} · ${escapeHtml(now.title)}</button>` : `<p>${escapeHtml(tool.summary)}</p><button class="edition-new" type="button" data-tool="${now.number}">Gibt es nicht mehr. Am nächsten kommt Tool ${now.number} · ${escapeHtml(now.title)}</button>`}</div></li>`;
+  };
+  const tools = first.tools.filter((tool) => archive?.tools?.[tool.number]);
+  const days = first.days.filter((day) => archive?.days?.[day.number]);
+  return `
+    <div><p class="eyebrow">Alte und neue Nummern</p><h1>Du hast die erste Ausgabe?</h1>
+      <p class="lede">Steht in deinem Buch etwas von 22 Tools, dann such links deine Nummer. Daneben steht, wo das Tool in dieser App zu finden ist.</p>
+      <p class="quiet-copy">Favoriten, Eintragungen und Häkchen sind schon umgezogen. Die 21 Tage in der App folgen der neuen Ausgabe, deshalb heißen sie anders als in deinem Buch.</p></div>
+    <ol class="edition-list glass-card">${first.tools.map(row).join("")}</ol>
+    ${tools.length || days.length ? `<section class="glass-card edition-archive"><h2>Deine Notizen aus der ersten Ausgabe</h2>
+      ${tools.map((tool) => `<h3>Tool ${tool.number} · ${escapeHtml(tool.title)}</h3><p class="archive-text">${escapeHtml(archive.tools[tool.number])}</p>`).join("")}
+      ${days.map((day) => `<h3>Tag ${day.number} · ${escapeHtml(day.title)}</h3><p class="quiet-copy">${escapeHtml(day.reflection)}</p><p class="archive-text">${escapeHtml([archive.days[day.number].answer, archive.days[day.number].note].filter(Boolean).join("\n"))}</p>`).join("")}</section>` : ""}
+    <button class="button secondary" type="button" data-route="tools">Zu den 30 Tools</button>`;
 }
 
 function renderSourceList() {
@@ -446,11 +571,11 @@ function renderSourceList() {
     const chapterMatch = sourceChapter === "all" || source.chapters.includes(Number(sourceChapter));
     return chapterMatch && source.citation.toLowerCase().includes(query);
   });
-  document.querySelector("#source-count").textContent = `${filtered.length} von 66 Belegen`;
+  document.querySelector("#source-count").textContent = `${filtered.length} von ${content.sources.length} Belegen`;
   list.innerHTML = filtered.map((source) => `
     <article class="source-card">
       <p>${escapeHtml(source.citation)}</p>
-      <div class="source-meta"><span class="source-chapters">Kapitel ${source.chapters.join(", ")}</span><a class="source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">${source.doi ? "DOI öffnen" : "Bei Google Scholar suchen"} ↗</a></div>
+      <div class="source-meta"><span class="source-chapters">Kapitel ${source.chapters.join(", ")}</span><a class="source-link" href="${escapeHtml(source.url)}" target="_blank" rel="noopener">Zur Arbeit ↗</a></div>
     </article>`).join("") || '<p class="quiet-copy">Keine Belege gefunden.</p>';
 }
 
@@ -461,46 +586,99 @@ function getToolEntry(number, key = "text") {
 }
 
 function toolField(number, key, label, type = "textarea", placeholder = "") {
-  const value = escapeHtml(getToolEntry(number, key));
-  if (type === "input") return `<label>${label}<input type="text" data-tool-field="${number}" data-tool-key="${key}" value="${value}" placeholder="${escapeHtml(placeholder)}"></label>`;
-  return `<label>${label}<textarea data-tool-field="${number}" data-tool-key="${key}" placeholder="${escapeHtml(placeholder)}">${value}</textarea></label>`;
+  const value = getToolEntry(number, key);
+  const attributes = `data-tool-field="${number}" data-tool-key="${key}"`;
+  if (type === "check") return `<label class="check-line"><input type="checkbox" ${attributes} ${value ? "checked" : ""}><span>${label}</span></label>`;
+  if (type === "input" || type === "date") return `<label>${label}<input type="${type === "date" ? "date" : "text"}" ${attributes} value="${escapeHtml(value)}" placeholder="${escapeHtml(placeholder)}"></label>`;
+  return `<label>${label}<textarea ${attributes} placeholder="${escapeHtml(placeholder)}">${escapeHtml(value)}</textarea></label>`;
 }
 
-function timerBlock(toolNumber, duration, label, mode = "timer") {
-  return `<div class="timer-orb"><strong data-timer-readout="${toolNumber}">${formatTime(duration)}</strong><small data-timer-stage="${toolNumber}">${label}</small></div><div class="button-row"><button class="button primary" type="button" data-start-timer="${toolNumber}" data-duration="${duration}" data-mode="${mode}">Starten</button><button class="button secondary" type="button" data-reset-timer="${toolNumber}">Zurücksetzen</button></div>`;
+function endDateHint() {
+  const start = getToolEntry(28, "sent");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return "Trag das Datum ein, dann rechnet die App die zehn Tage aus.";
+  const plus = (days) => { const date = new Date(`${start}T12:00:00`); date.setDate(date.getDate() + days); return date.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }); };
+  return `Einmal nachfassen: ${plus(3)}. Enddatum: ${plus(10)}.`;
+}
+
+function waveHint() {
+  const running = state.timers[4]?.finished ? null : state.timers[4];
+  const end = running ? new Date(running.endAt) : new Date(Date.now() + 2400000);
+  const clock = (date) => date.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  return `„Es ist ${clock(new Date(end.getTime() - 2400000))} Uhr. Bis ${clock(end)} Uhr kann es schlimmer werden. Danach lässt das Stresshormon nach.“`;
+}
+
+const BREATH = Object.freeze({ 1: [4, 8, "Ausatmen"], 2: [4, 8, "Summen"], 9: [4, 6, "Ausatmen"] });
+
+function timerBlock(key, duration, label, mode = "timer") {
+  return `<div class="timer-orb"><strong data-timer-readout="${key}">${formatTime(duration)}</strong><small data-timer-stage="${key}">${label}</small></div><div class="button-row"><button class="button primary" type="button" data-start-timer="${key}" data-duration="${duration}" data-mode="${mode}">Starten</button><button class="button secondary" type="button" data-reset-timer="${key}">Zurücksetzen</button></div>`;
 }
 
 function renderToolAction(tool) {
   const n = tool.number;
-  if (n === 1) return `<h3>Zehn Atemzüge</h3><p>Vier Sekunden ein, acht Sekunden aus. Der Timer zeigt dir den Wechsel.</p>${timerBlock(n, 120, "Bereit", "breath")}`;
-  if (n === 3) return `<h3>Bis morgen pausieren</h3><p>Der Countdown bleibt auch nach dem Schließen der App erhalten.</p>${timerBlock(n, 86400, "24 Stunden")}`;
-  if (n === 4) return `<h3>Drei konkrete Enttäuschungen</h3><p>Mit Datum, ohne Erklärung dahinter.</p>${toolField(n,"fact1","1","input","Was ist konkret passiert?")}${toolField(n,"fact2","2","input","Was ist konkret passiert?")}${toolField(n,"fact3","3","input","Was ist konkret passiert?")}`;
-  if (n === 5) return `<h3>Zehn Minuten Gewicht und Ruhe</h3><p>Flach liegen, Gewicht auf Brustkorb und Bauch. Bequem atmen.</p>${timerBlock(n, 600, "10 Minuten")}`;
-  if (n === 6) return `<h3>Die zweite Welle ansagen</h3><p>Auf die Uhr sehen: Das Schlimmste kommt oft erst zwanzig bis vierzig Minuten nach dem Auslöser.</p>${timerBlock(n, 2400, "40 Minuten")}`;
-  if (n === 8) return `<h3>Was ist da – was fülle ich?</h3><div class="two-columns">${toolField(n,"known","Was weiß ich?","textarea","Wörter, Uhrzeit, konkrete Handlung …")}${toolField(n,"filled","Was fülle ich?","textarea","Deutung, Befürchtung, Geschichte …")}</div>`;
-  if (n === 10) return `<h3>Gegenbeweise</h3><p>Notiere mit Datum, was am nächsten Tag geschah, nachdem du nicht nachgefragt hast.</p>${toolField(n,"evidence","Deine Liste","textarea","Datum – nicht gefragt – was danach passiert ist")}`;
-  if (n === 11) return `<h3>Fünf Minuten runterregeln</h3><p>Langsame Atmung oder Muskelentspannung. Erst danach entscheiden.</p>${timerBlock(n, 300, "5 Minuten")}`;
-  if (n === 14) return `<h3>Fünf bis zehn lange Töne</h3><p>Einatmen und beim Ausatmen tief und gleichmäßig summen. Es muss nicht schön klingen.</p>${timerBlock(n, 120, "Summen", "breath")}`;
-  if (n === 16) return `<h3>Drei Dinge, die du heute kannst</h3><p>Und die du mit sechs Jahren nicht konntest.</p>${toolField(n,"one","1","input")}${toolField(n,"two","2","input")}${toolField(n,"three","3","input")}`;
-  if (n === 17) return `<h3>Eine Stunde nicht nachfüttern</h3><p>Die Nachricht nicht wieder lesen und die Situation niemandem erzählen. Danach darfst du neu entscheiden.</p>${timerBlock(n, 3600, "1 Stunde")}`;
-  if (n === 18) return `<h3>Mit deinem Namen</h3>${toolField(n,"name","Dein Vorname","input","Vorname")}${toolField(n,"thought","Formuliere den Gedanken","textarea","Was [Name] hier beschäftigt, ist …")}`;
-  if (n === 19) return `<h3>Dein Wenn-Dann-Plan</h3><div class="two-columns">${toolField(n,"when","Wenn …","textarea","Situation, die sicher eintritt")}${toolField(n,"then","Dann …","textarea","Handlung, die zwei Minuten dauert")}</div>`;
-  if (n === 21) return `<h3>Vier Sätze, keine Vorrede</h3>${toolField(n,"concern","1 · Anliegen","textarea")}${toolField(n,"experience","2 · Eigenes Erleben","textarea")}${toolField(n,"request","3 · Konkrete Bitte","textarea")}${toolField(n,"no","4 · Angebot für ein Nein","textarea")}`;
-  if (n === 22) return `<h3>Vom Vorwurf zum Bedürfnis</h3>${toolField(n,"need","Ich hätte gern …","textarea","Übersetze den Vorwurf, bevor du redest.")}`;
-  return `<h3>Einmal, zu Ende</h3><p>${escapeHtml(tool.summary)}</p>${toolField(n,"text","Was möchtest du dazu festhalten?","textarea","Optional – bleibt nur auf diesem Gerät")}`;
+  const lines = (heading, ...fields) => `<h3>${heading}</h3>${fields.join("")}`;
+  switch (n) {
+    case 1: return `<h3>Zehn Atemzüge</h3>${timerBlock(n, 120, "4 ein, 8 aus", "breath")}`;
+    case 2: return `<h3>Fünf lange Töne</h3>${timerBlock(n, 60, "Ein, dann summen", "breath")}`;
+    case 3: return lines("Was offen ist", toolField(n, "text", "Das weiß ich gerade nicht", "textarea"));
+    case 4: return `<h3>Sag dir beide Zeiten laut</h3><p class="tool-quote" data-wave>${waveHint()}</p>${timerBlock(n, 2400, "40 Minuten")}`;
+    case 5: return `<h3>Zehn Minuten liegen</h3><p>Starte die Zeit und leg das Handy in einen anderen Raum. Die App klingelt nicht.</p>${timerBlock(n, 600, "10 Minuten")}`;
+    case 6: return `<h3>Eine Minute</h3>${timerBlock(n, 60, "30 Sekunden je Ohr", "ohr")}${getToolEntry(n) ? toolField(n, "text", "Deine Notiz") : ""}`;
+    case 7: return lines("Zum Abhaken", toolField(n, "room", "Raum: Ich bin in einem anderen Zimmer.", "check"), toolField(n, "light", "Licht: Das helle Licht ist an.", "check"), toolField(n, "cup", "Tasse: Sie ist leer.", "check"));
+    case 8: return lines("Für morgen", toolField(n, "text", "Das sage ich morgen dazu", "textarea", "Ein Satz genügt."));
+    case 9: return `<h3>Dreißig Atemzüge</h3><p>Wenn das Handy außer Reichweite liegt, zählt der Küchenwecker. Sonst läuft die Zeit hier.</p>${timerBlock(n, 300, "4 ein, 6 aus", "breath")}`;
+    case 10: return `<h3>Ungesendet</h3><label>Der eine Satz, mit Datum und Uhrzeit<textarea data-draft="unsent" placeholder="Niemand bekommt ihn.">${escapeHtml(state.drafts.unsent)}</textarea></label><p class="save-hint">Dasselbe Feld wie auf der Startseite. Bleibt nur auf diesem Gerät.</p>`;
+    case 11: return lines("Deine Zeilen", toolField(n, "evidence", "Datum, was war, nicht gefragt, was danach war", "textarea", "12.11. Kurz angebunden. Nicht gefragt. Am nächsten Tag …"));
+    case 12: return lines("Drei Sätze mit deinem Namen", toolField(n, "name", "Dein Vorname", "input"), toolField(n, "thought", "Was los ist, und was du jetzt tust", "textarea", "… will gerade fragen, ob alles okay ist. … räumt jetzt die Spülmaschine aus."));
+    case 13: return lines("Zum Abhaken", toolField(n, "cup", "Die Tasse ist leer.", "check"), toolField(n, "stayed", "Ich habe nicht nachgesehen.", "check"));
+    case 14: return lines("Für heute", toolField(n, "stop", "Ich sehe heute kein zweites Mal nach.", "check"));
+    case 15: return `<h3>Zwei Spalten</h3><div class="two-columns">${toolField(n, "known", "Was weiß ich?", "textarea", "Die Wörter, die Uhrzeit")}${toolField(n, "filled", "Was denke ich mir dazu?", "textarea", "Ein Satz")}</div>`;
+    case 16: return lines("Ausgeschaltet in", toolField(n, "whatsapp", "WhatsApp", "check"), toolField(n, "instagram", "Instagram", "check"), toolField(n, "other", "Weitere Apps", "input"));
+    case 17: return `<h3>Eine Stunde</h3>${timerBlock(n, 3600, "1 Stunde")}`;
+    case 18: return `<h3>Bis morgen um dieselbe Zeit</h3><p>Die Zeit läuft weiter, auch wenn du die App schließt. Klingeln kann sie nicht, stell dir dafür den Wecker.</p>${timerBlock(n, 86400, "24 Stunden")}`;
+    case 19: return lines("Dein häufigster Satz", toolField(n, "text", "So fängt er an", "textarea", "Ich bin schon wieder …"));
+    case 20: return lines("Das kann ich heute", toolField(n, "one", "1", "input"), toolField(n, "two", "2", "input"), toolField(n, "three", "3", "input"));
+    case 21: return lines("Fünf Fragen", toolField(n, "topic", "Was dich stört, in einem Satz"), toolField(n, "q1", "1 · Fakt oder Vermutung?", "input"), toolField(n, "q2", "2 · Einmal oder Muster?", "input"), toolField(n, "q3", "3 · Passt das Reden zum Handeln?", "input"), toolField(n, "q4", "4 · War etwas davor?", "input"), toolField(n, "q5", "5 · Was sagt dein eigener Zustand?", "input"), toolField(n, "result", "Ergebnis: beruhigen, beobachten bis zu einem Datum oder ansprechen", "input"));
+    case 22: return lines("Drei Situationen mit Datum", toolField(n, "fact1", "1", "input"), toolField(n, "fact2", "2", "input"), toolField(n, "fact3", "3", "input"), toolField(n, "good", "Gute Tage in den letzten drei Monaten", "input", "Zahl aus dem Kalender"));
+    case 23: return lines("Übersetzen", toolField(n, "blame", "Der Vorwurf, so wie er dir auf der Zunge liegt"), toolField(n, "need", "Ich hätte gern …"));
+    case 24: return lines("Deine vier Sätze", toolField(n, "concern", "1 · Worum es geht", "textarea", "Ich möchte dich um etwas bitten."), toolField(n, "experience", "2 · Was dir fehlt", "textarea", "Mir fehlt …"), toolField(n, "request", "3 · Eine kleine, konkrete Bitte", "textarea", "Können wir …?"), toolField(n, "no", "4 · Was gilt, wenn es nicht geht", "textarea", "Wenn das nicht passt, …"));
+    case 25: return lines("Dein Satz", toolField(n, "own", "In deinen Worten"), toolField(n, "again", "Frühestens wieder ansprechen am", "date"));
+    case 26: return lines("Dein Nachsatz", toolField(n, "sentence", "Der Satz", "textarea", "Ist gut. Lass uns am … noch mal darüber reden."), toolField(n, "day", "Der Tag", "date"));
+    case 27: return lines("Dein Plan", toolField(n, "way", "Auf dem Heimweg"), toolField(n, "home", "Zu Hause"), toolField(n, "write", "Wann ich schreibe, und was"));
+    case 28: return `<h3>Deine zehn Tage</h3>${toolField(n, "sent", "Deine letzte Nachricht war am", "date")}<p class="tool-quote" data-end-date>${endDateHint()}</p>${toolField(n, "then", "Das tue ich am Enddatum")}`;
+    case 29: return `<h3>Dein Plan</h3><div class="two-columns">${toolField(n, "when", "Wenn …")}${toolField(n, "then", "dann …")}</div>${toolField(n, "place", "Der Zettel hängt", "input")}`;
+    default: return lines("Wo es sitzt", toolField(n, "text", "Die Stelle im Körper", "textarea", "Brust, Hals, Magen"));
+  }
 }
 
-function openTool(number) {
+function renderPart(part) {
+  if (part.t === "ol" || part.t === "ul") return `<${part.t} class="tool-steps">${part.x.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</${part.t}>`;
+  if (part.t === "q") return `<p class="tool-quote">${escapeHtml(part.x)}</p>`;
+  if (part.t === "h") return `<h4>${escapeHtml(part.x)}</h4>`;
+  return `<p>${escapeHtml(part.x)}</p>`;
+}
+
+// Eine abgelaufene Zeit zeigt die App einmal als „Geschafft“, danach steht der Timer wieder auf Anfang
+function clearFinishedTimer(key) {
+  if (state.timers[key]?.finished) { delete state.timers[key]; saveState(); }
+}
+
+function openTool(number, keepScroll = false) {
   const tool = content.tools[number - 1];
   if (!tool) return;
+  if (!keepScroll) clearFinishedTimer(number);
   toolDialogContent.innerHTML = `
-    <header class="tool-sheet-head"><div><p class="eyebrow">Tool ${tool.number} · ${"★".repeat(tool.stars)}${"☆".repeat(3-tool.stars)}</p><h2 id="tool-dialog-heading">${escapeHtml(tool.title)}</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Schließen">×</button></header>
-    <p>${escapeHtml(tool.summary)}</p>
-    <div class="tool-meta">${toolStates(tool.number).map((color) => `<span class="state-pill ${color}">${stateLabel(color)}</span>`).join("")}</div>
+    <header class="tool-sheet-head"><div><p class="eyebrow">Tool ${tool.number} · Kapitel ${tool.chapter}</p><h2 id="tool-dialog-heading">${escapeHtml(tool.title)}</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Schließen">×</button></header>
+    <div class="tool-meta"><span class="state-pill ${tool.color}">${stateLabel(tool.color)}</span><span class="evidence" aria-label="${tool.stars} von 3 Sternen">${"★".repeat(tool.stars)}${"☆".repeat(3 - tool.stars)}</span></div>
+    <dl class="tool-facts"><dt>Wann</dt><dd>${escapeHtml(tool.when)}</dd><dt>Wie lange</dt><dd>${escapeHtml(tool.duration)}</dd></dl>
+    <section class="tool-do"><h3>Was du tust</h3>${tool.parts.map(renderPart).join("")}</section>
     <section class="tool-action">${renderToolAction(tool)}</section>
-    <p class="tool-reference">Im Buch: ${escapeHtml(tool.chapter)}</p>
+    <section class="tool-do"><h3>Was passiert</h3><p>${escapeHtml(tool.happens)}</p></section>
+    ${tool.note ? `<section class="tool-do"><h3>Gut zu wissen</h3><p>${escapeHtml(tool.note)}</p></section>` : ""}
+    <details class="tool-why"><summary>Warum es wirkt</summary><p>${escapeHtml(tool.why)}</p></details>
+    <p class="tool-reference">Im Buch: Kapitel ${tool.chapter}, ${escapeHtml(tool.chapterTitle)}</p>
     <div class="button-row"><button class="button ${state.usedTools.includes(number) ? "secondary" : "primary"}" type="button" data-used-tool="${number}">${state.usedTools.includes(number) ? "Als ausprobiert markiert" : "Als ausprobiert markieren"}</button></div>`;
   if (!toolDialog.open) toolDialog.showModal();
+  if (!keepScroll) toolDialogContent.scrollTop = 0;
   tickTimers();
 }
 
@@ -518,16 +696,16 @@ function startTimer(toolNumber, duration, mode) {
   tickTimers();
 }
 
-function resetTimer(toolNumber) {
-  delete state.timers[toolNumber];
+function resetTimer(key) {
+  delete state.timers[key];
   saveState();
-  const tool = content.tools[toolNumber - 1];
-  if (toolDialog.open) openTool(tool.number);
+  if (toolDialog.open && content.tools[Number(key) - 1]) openTool(Number(key), true);
+  else render();
 }
 
 function tickTimers() {
   document.querySelectorAll("[data-timer-readout]").forEach((readout) => {
-    const number = Number(readout.dataset.timerReadout);
+    const number = readout.dataset.timerReadout;
     const timer = state.timers[number];
     const stage = document.querySelector(`[data-timer-stage="${number}"]`);
     if (!timer) return;
@@ -537,14 +715,16 @@ function tickTimers() {
       if (remaining <= 0) stage.textContent = "Geschafft";
       else if (timer.mode === "breath") {
         const elapsed = timer.duration - remaining;
-        stage.textContent = elapsed % 12 < 4 ? "Einatmen" : "Ausatmen";
-      } else stage.textContent = "Läuft";
+        const [inhale, exhale, label] = BREATH[number] || BREATH[1];
+        stage.textContent = elapsed % (inhale + exhale) < inhale ? "Einatmen" : label;
+      } else if (timer.mode === "ohr") stage.textContent = remaining > 30 ? "Erstes Ohr" : "Anderes Ohr";
+      else stage.textContent = "Läuft";
     }
     if (remaining <= 0 && !timer.finished) {
       timer.finished = true;
       saveState();
       navigator.vibrate?.([100, 80, 100]);
-      showToast("Der Timer ist beendet.");
+      showToast("Die Zeit ist um.");
     }
   });
 }
@@ -577,8 +757,8 @@ function downloadFile(name, contentText, type) {
 }
 
 function exportState() {
-  const payload = { app: "overthinking-dating", version: 1, exportedAt: new Date().toISOString(), state };
-  downloadFile(`bei-dir-bleiben-sicherung-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(payload, null, 2), "application/json");
+  const payload = { app: "overthinking-dating", version: STATE_VERSION, exportedAt: new Date().toISOString(), state };
+  downloadFile(`gedankenkarussell-sicherung-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(payload, null, 2), "application/json");
   showToast("Sicherung wurde erstellt.");
 }
 
@@ -587,9 +767,9 @@ function importState(file) {
   reader.onload = () => {
     try {
       const payload = JSON.parse(String(reader.result));
-      if (payload.app !== "overthinking-dating" || !payload.state || typeof payload.state !== "object") throw new Error("Falsches Format");
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.state));
-      state = loadState();
+      if (payload.app !== "overthinking-dating" || !isObject(payload.state)) throw new Error("Falsches Format");
+      state = normalizeState(migrateState(payload.state));
+      saveState();
       settingsDialog.close();
       render();
       showToast("Sicherung wurde eingelesen.");
@@ -613,19 +793,19 @@ function createCalendarFile() {
   if (start <= new Date()) start.setDate(start.getDate() + 1);
   const end = new Date(start.getTime() + 15 * 60 * 1000);
   const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Munich Publishing//Bei dir bleiben//DE", "CALSCALE:GREGORIAN",
-    "BEGIN:VEVENT", `UID:bei-dir-bleiben-${Date.now()}@munichpublishing.de`, `DTSTAMP:${icsDate(new Date())}`,
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Munich Publishing//Gedankenkarussell//DE", "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT", `UID:gedankenkarussell-${Date.now()}@munichpublishing.de`, `DTSTAMP:${icsDate(new Date())}`,
     `DTSTART:${icsDate(start)}`, `DTEND:${icsDate(end)}`, "RRULE:FREQ=DAILY;COUNT=21",
-    "SUMMARY:Bei dir bleiben – 21-Tage-Workbook", "DESCRIPTION:Öffne die Begleit-App und mache dort weiter, wo du stehengeblieben bist. Auslassen bricht nichts ab.",
-    "URL:https://tools.munichpublishing.de/overthinking-dating/", "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:Bei dir bleiben", "END:VALARM", "END:VEVENT", "END:VCALENDAR"
+    "SUMMARY:Gedankenkarussell: dein Schritt für heute", "DESCRIPTION:Öffne die App und mach dort weiter\\, wo du warst.",
+    "URL:https://tools.munichpublishing.de/overthinking-dating/", "BEGIN:VALARM", "TRIGGER:-PT10M", "ACTION:DISPLAY", "DESCRIPTION:Gedankenkarussell", "END:VALARM", "END:VEVENT", "END:VCALENDAR"
   ].join("\r\n");
-  downloadFile("bei-dir-bleiben-21-tage.ics", ics, "text/calendar;charset=utf-8");
+  downloadFile("gedankenkarussell-21-tage.ics", ics, "text/calendar;charset=utf-8");
   showToast("Kalenderdatei erstellt. Bitte öffnen und bestätigen.");
 }
 
 document.addEventListener("click", (event) => {
   const routeButton = event.target.closest("button[data-route], a[data-route]");
-  if (routeButton) { state.selectedDay = null; saveState(); go(routeButton.dataset.route); return; }
+  if (routeButton) { document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close()); state.selectedDay = null; saveState(); go(routeButton.dataset.route); return; }
   const closeButton = event.target.closest("[data-close-dialog]");
   if (closeButton) { closeButton.closest("dialog")?.close(); return; }
   const dayButton = event.target.closest("[data-day]");
@@ -639,30 +819,34 @@ document.addEventListener("click", (event) => {
   if (favoriteButton) { toggleFavorite(Number(favoriteButton.dataset.favoriteTool)); return; }
   const filterButton = event.target.closest("[data-tool-filter]");
   if (filterButton) { toolFilter = filterButton.dataset.toolFilter; render(); return; }
+  const quickButton = event.target.closest("[data-quick-color]");
+  if (quickButton) { setQuickColor(quickButton.dataset.quickColor); return; }
   const choiceButton = event.target.closest("[data-check-key]");
   if (choiceButton) { state.checkDraft[choiceButton.dataset.checkKey] = choiceButton.dataset.checkColor; state.lastCheck = null; saveState(); render(); return; }
   if (event.target.closest("[data-evaluate-check]")) { evaluateCheck(); return; }
-  if (event.target.closest("[data-new-check]")) { state.checkDraft = {}; state.lastCheck = null; saveState(); render(); return; }
+  if (event.target.closest("[data-new-check]")) { state.checkDraft = {}; state.lastCheck = null; saveState(); go("check"); return; }
   const clearDraftButton = event.target.closest("[data-clear-draft]");
   if (clearDraftButton) { state.drafts[clearDraftButton.dataset.clearDraft] = ""; saveState(); render(); showToast("Entwurf geleert."); return; }
   const startTimerButton = event.target.closest("[data-start-timer]");
-  if (startTimerButton) { startTimer(Number(startTimerButton.dataset.startTimer), Number(startTimerButton.dataset.duration), startTimerButton.dataset.mode); return; }
+  if (startTimerButton) { startTimer(startTimerButton.dataset.startTimer, Number(startTimerButton.dataset.duration), startTimerButton.dataset.mode); const wave = document.querySelector("[data-wave]"); if (wave) wave.textContent = waveHint(); return; }
   const resetTimerButton = event.target.closest("[data-reset-timer]");
-  if (resetTimerButton) { resetTimer(Number(resetTimerButton.dataset.resetTimer)); return; }
+  if (resetTimerButton) { resetTimer(resetTimerButton.dataset.resetTimer); return; }
   const usedButton = event.target.closest("[data-used-tool]");
-  if (usedButton) { const n=Number(usedButton.dataset.usedTool); if(!state.usedTools.includes(n)) state.usedTools.push(n); saveState(); openTool(n); showToast("Als ausprobiert markiert."); }
+  if (usedButton) { const n=Number(usedButton.dataset.usedTool); if(!state.usedTools.includes(n)) state.usedTools.push(n); saveState(); openTool(n, true); showToast("Als ausprobiert markiert."); }
 });
 
 document.addEventListener("input", (event) => {
-  if (event.target.matches("[data-draft]")) { state.drafts[event.target.dataset.draft] = event.target.value; saveState(); }
-  if (event.target.matches("[data-day-note]")) { state.dayNotes[event.target.dataset.dayNote] = event.target.value; saveState(); }
+  if (event.target.matches("[data-draft]")) { state.drafts[event.target.dataset.draft] = event.target.value; saveState(); document.querySelectorAll(`[data-draft="${event.target.dataset.draft}"]`).forEach((field) => { if (field !== event.target) field.value = event.target.value; }); }
+  if (event.target.matches("[data-day-field]")) { const { dayField, fieldIndex } = event.target.dataset; state.dayFields[dayField] = { ...asObject(state.dayFields[dayField]), [fieldIndex]: event.target.value }; saveState(); }
   if (event.target.matches("[data-day-reflection]")) { state.dayReflections[event.target.dataset.dayReflection] = event.target.value; saveState(); }
   if (event.target.matches("[data-tool-field]")) {
     const number = event.target.dataset.toolField;
     const key = event.target.dataset.toolKey;
-    const existing = state.toolEntries[number] && typeof state.toolEntries[number] === "object" ? state.toolEntries[number] : {};
-    state.toolEntries[number] = { ...existing, [key]: event.target.value };
+    const existing = typeof state.toolEntries[number] === "string" ? { text: state.toolEntries[number] } : asObject(state.toolEntries[number]);
+    state.toolEntries[number] = { ...existing, [key]: event.target.type === "checkbox" ? event.target.checked : event.target.value };
     saveState();
+    const hint = document.querySelector("[data-end-date]");
+    if (hint) hint.textContent = endDateHint();
   }
   if (event.target.id === "tool-search") { toolQuery = event.target.value; const list=document.querySelector("#tool-list"); if(list) list.innerHTML=renderToolCards(content.tools.filter(toolMatches)); }
   if (event.target.id === "source-search") { sourceQuery = event.target.value; renderSourceList(); }
@@ -699,15 +883,15 @@ document.querySelector("#calendar-button").addEventListener("click", createCalen
 document.querySelector("#export-button").addEventListener("click", exportState);
 document.querySelector("#import-file").addEventListener("change", (event) => { if (event.target.files?.[0]) importState(event.target.files[0]); event.target.value = ""; });
 document.querySelector("#reset-button").addEventListener("click", () => confirmDialog.showModal());
-document.querySelector("#confirm-reset").addEventListener("click", () => { localStorage.removeItem(STORAGE_KEY); state = cloneDefault(); settingsDialog.close(); render(); showToast("Lokale Daten wurden gelöscht."); });
+document.querySelector("#confirm-reset").addEventListener("click", () => { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(BACKUP_KEY); state = cloneDefault(); settingsDialog.close(); render(); showToast("Lokale Daten wurden gelöscht."); });
 
 window.addEventListener("beforeinstallprompt", (event) => { event.preventDefault(); deferredInstallPrompt = event; });
 window.addEventListener("keydown", (event) => { if (event.key === "Tab") document.body.classList.add("keyboard-navigation"); });
 window.addEventListener("pointerdown", () => document.body.classList.remove("keyboard-navigation"));
 window.addEventListener("hashchange", render);
 window.addEventListener("load", () => {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=2").catch(() => {});
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js?v=3").catch(() => {});
 });
 
-setInterval(tickTimers, 1000);
+setInterval(tickTimers, 250);
 render();

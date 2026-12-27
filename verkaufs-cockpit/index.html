@@ -1248,15 +1248,21 @@ dash.draw('chart', {
       $('lock').hidden = true; $('app').hidden = false; $('pw').value = '';
       const kdpBis = d.kdp.reduce((m, r) => (r.datum > m ? r.datum : m), ''), adsBis = d.ads.reduce((m, r) => (r.datum > m ? r.datum : m), '');
       const tag = (s) => s ? s.slice(8, 10) + '.' + s.slice(5, 7) + '.' : '–';
-      const uhr = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
-      $('stand').textContent = 'Stand ' + fmtStand.format(new Date(d.updated)) + ' · KDP bis ' + tag(kdpBis)
-        + (kdpStand ? ' (live, zuletzt ' + uhr.format(new Date(kdpStand)) + ' Uhr)' : '') + ' · Ads bis ' + tag(adsBis)
-        + (liveStand ? ' (stündlich, zuletzt ' + uhr.format(new Date(liveStand)) + ' Uhr; heute und gestern vorläufig)' : '');
-      // Älter als 14 Stunden: rot markieren, damit ein ausgefallener Lauf sofort auffällt (KDP live zählt als frisch).
-      const neuester = [d.updated, kdpStand].filter(Boolean).sort().at(-1);
-      const alt = Date.now() - new Date(neuester).getTime() > 14 * 3600 * 1000;
-      $('stand').style.color = alt ? '#e5534b' : '';
-      if (alt) $('stand').textContent += ' · Achtung: Daten älter als 14 Stunden';
+      // Statuszeile: je Quelle, wann zuletzt abgerufen und bis zu welchem Tag Amazon Zahlen liefert (Sven, 27.12.2026: "Stand 21.12." war irreführend).
+      const statusText = (kdpAb, adsAb, jetzt) => {
+        const uhr = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
+        const wann = (iso) => { const t = new Date(iso); return (t.toDateString() === jetzt.toDateString() ? 'heute ' : fmtStand.format(t).slice(0, 6) + ' ') + uhr.format(t) + ' Uhr'; };
+        const std = (iso) => (jetzt - new Date(iso)) / 3600000;
+        const alt = [];
+        if (std(kdpAb) > 16) alt.push('KDP');   // längste normale Pause: 18:00 bis 09:00
+        if (std(adsAb) > 4) alt.push('Ads');    // kommt etwa stündlich
+        return { alt, text: 'KDP abgerufen ' + wann(kdpAb) + ', von Amazon verbucht bis ' + tag(kdpBis)
+          + ' · Ads abgerufen ' + wann(adsAb) + ', Zahlen bis ' + tag(adsBis) + ' (heute und gestern vorläufig)'
+          + (alt.length ? ' · Achtung: Abruf veraltet (' + alt.join(' und ') + ')' : '') };
+      };
+      const st = statusText(kdpStand || d.kdpStand || d.updated, liveStand || d.adsStand || d.updated, new Date());
+      $('stand').textContent = st.text;
+      $('stand').style.color = st.alt.length ? '#e5534b' : '';
       window.dash.__start({ kdp: d.kdp, ads: d.ads, cover: d.cover || [], historie: d.historie || [], bsr: d.bsr || [], hoerbuch: d.hoerbuch || [] });
     } catch (e) {
       store.clear();

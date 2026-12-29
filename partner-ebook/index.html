@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>8 Audios zum E-Book · Topf, Deckel, ADHS</title>
+<meta name="description" content="Acht Audios zum E-Book „Topf, Deckel, ADHS“ von Anna Lorenz: beide Seiten in rund 30 Sekunden.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16283c">
+<meta name="apple-mobile-web-app-title" content="Topf, Deckel">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<header class="kopf">
+  <div class="innen">
+    <p class="buch"><svg class="hoerer" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg><span>Zum <span class="eb">E-Book</span> „Topf, Deckel, ADHS“</span></p>
+    <h1>Hört in 30 Sekunden, was in euch beiden vorgeht.</h1>
+    <p class="text">Acht der 40 Momente gibt es zum Anhören, einen aus jedem Bereich. Tippt auf den Satz, der zu euch passt.</p>
+    <p class="hinweis">Kein Abo. Kein Account. Direkt im Browser, ohne Download.</p>
+  </div>
+</header>
+<main>
+  <ol id="liste"></ol>
+</main>
+<footer>
+  <p>Die Audios ersetzen keine Behandlung und keine Paartherapie. Die Szenen sind erfunden.</p>
+  <p>Bei Gewalt in der Beziehung oder in einer Krise, kostenlos und rund um die Uhr: Hilfetelefon Gewalt gegen Frauen <a href="tel:116016">116 016</a>, TelefonSeelsorge <a href="tel:08001110111">0800 111 0 111</a>. Weitere Stellen, auch für Männer, stehen im <span class="eb">E-Book</span> unter „Zusätzliche Hilfe“.</p>
+  <p><a href="https://munichpublishing.de/impressum">Impressum</a> · <a href="https://munichpublishing.de/Datenschutz">Datenschutz</a></p>
+</footer>
+<section id="spieler" aria-label="Wiedergabe" hidden>
+  <button id="sp-knopf" type="button"></button>
+  <div class="sp-mitte"><p id="sp-titel" role="status"></p>
+    <input id="sp-zeit" type="range" min="0" max="100" value="0" step="0.1" aria-label="Stelle im Audio"></div>
+  <span id="sp-rest"></span>
+</section>
+<audio id="ton" preload="none"></audio>
+<noscript><p class="leer">Bitte schaltet JavaScript ein, damit die Audios laufen.</p></noscript>
+<script src="daten.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

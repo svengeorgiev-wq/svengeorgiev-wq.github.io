@@ -293,6 +293,7 @@ const elements = {
   energyStat: document.querySelector("#energyStat"),
   startTodayButton: document.querySelector("#startTodayButton"),
   openTimerButton: document.querySelector("#openTimerButton"),
+  openAudiosButton: document.querySelector("#openAudiosButton"),
   resetButton: document.querySelector("#resetButton"),
   dayButtons: document.querySelector("#dayButtons"),
   dayMeta: document.querySelector("#dayMeta"),
@@ -364,6 +365,11 @@ function bindEvents() {
 
   elements.openTimerButton.addEventListener("click", () => {
     setView("planner");
+    scrollToWorkspace();
+  });
+
+  elements.openAudiosButton.addEventListener("click", () => {
+    setView("scripts");
     scrollToWorkspace();
   });
 

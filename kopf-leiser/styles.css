@@ -33,7 +33,7 @@ body {
   font-family: var(--sans);
   background:
     radial-gradient(ellipse at 50% -10%, rgba(255, 255, 255, 0.9), transparent 46%),
-    linear-gradient(132deg, rgba(255, 255, 255, 0.8) 0%, rgba(229, 241, 247, 0.76) 32%, rgba(255, 244, 229, 0.82) 62%, rgba(233, 246, 246, 0.78) 100%),
+    linear-gradient(180deg, rgba(158, 200, 252, 0.72) 0%, rgba(205, 212, 246, 0.72) 45%, rgba(240, 205, 220, 0.72) 100%),
     linear-gradient(42deg, rgba(241, 118, 22, 0.18) 0%, transparent 27%, rgba(63, 127, 128, 0.18) 54%, transparent 74%, rgba(166, 79, 120, 0.12) 100%),
     #f4f7f9;
   overflow-x: hidden;
@@ -312,6 +312,7 @@ h2 {
   position: relative;
   display: block;
   width: min(335px, 76vw);
+  height: auto;
   aspect-ratio: 141 / 200;
   object-fit: cover;
   border: 1px solid rgba(255, 255, 255, 0.72);

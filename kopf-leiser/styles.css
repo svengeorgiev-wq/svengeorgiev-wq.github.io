@@ -1,9 +1,9 @@
 :root {
   color-scheme: light;
-  --ink: #102033;
-  --muted: #5f6b7b;
-  --blue: #082843;
-  --blue-2: #123c58;
+  --ink: #2a1338;
+  --muted: #665874;
+  --blue: #3a154e;
+  --blue-2: #5a2f74;
   --orange: #f17616;
   --orange-2: #ffad4f;
   --teal: #3f7f80;
@@ -13,7 +13,7 @@
   --glass-strong: rgba(255, 255, 255, 0.64);
   --line: rgba(255, 255, 255, 0.68);
   --line-strong: rgba(255, 255, 255, 0.84);
-  --shadow: 0 30px 90px rgba(8, 40, 67, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --shadow: 0 30px 90px rgba(58, 21, 78, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.88);
   --title: "Playfair Display", Georgia, serif;
   --sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -33,9 +33,9 @@ body {
   font-family: var(--sans);
   background:
     radial-gradient(ellipse at 50% -10%, rgba(255, 255, 255, 0.9), transparent 46%),
-    linear-gradient(180deg, rgba(158, 200, 252, 0.72) 0%, rgba(205, 212, 246, 0.72) 45%, rgba(240, 205, 220, 0.72) 100%),
+    linear-gradient(180deg, rgba(208, 192, 234, 0.9) 0%, rgba(220, 207, 240, 0.85) 50%, rgba(236, 226, 246, 0.85) 100%),
     linear-gradient(42deg, rgba(241, 118, 22, 0.18) 0%, transparent 27%, rgba(63, 127, 128, 0.18) 54%, transparent 74%, rgba(166, 79, 120, 0.12) 100%),
-    #f4f7f9;
+    #f5f1fa;
   overflow-x: hidden;
 }
 
@@ -46,8 +46,8 @@ body::before {
   pointer-events: none;
   background:
     linear-gradient(116deg, transparent 0 14%, rgba(255, 255, 255, 0.5) 14% 15.5%, transparent 15.5% 45%, rgba(255, 255, 255, 0.34) 45% 46.5%, transparent 46.5%),
-    linear-gradient(28deg, transparent 0 36%, rgba(8, 40, 67, 0.045) 36% 36.4%, transparent 36.4% 70%, rgba(241, 118, 22, 0.05) 70% 70.5%, transparent 70.5%),
-    repeating-linear-gradient(110deg, rgba(8, 40, 67, 0.035) 0 1px, transparent 1px 30px);
+    linear-gradient(28deg, transparent 0 36%, rgba(58, 21, 78, 0.045) 36% 36.4%, transparent 36.4% 70%, rgba(241, 118, 22, 0.05) 70% 70.5%, transparent 70.5%),
+    repeating-linear-gradient(110deg, rgba(58, 21, 78, 0.035) 0 1px, transparent 1px 30px);
   mask-image: linear-gradient(#000, rgba(0, 0, 0, 0.55));
 }
 
@@ -59,7 +59,7 @@ body::after {
   pointer-events: none;
   background:
     linear-gradient(78deg, transparent 0 9%, rgba(255, 255, 255, 0.42) 9% 16%, transparent 16% 61%, rgba(255, 255, 255, 0.24) 61% 67%, transparent 67%),
-    linear-gradient(155deg, rgba(8, 40, 67, 0.06), transparent 42%, rgba(241, 118, 22, 0.07));
+    linear-gradient(155deg, rgba(58, 21, 78, 0.06), transparent 42%, rgba(241, 118, 22, 0.07));
 }
 
 button,
@@ -159,7 +159,7 @@ button:disabled {
   background:
     linear-gradient(120deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.24) 42%, rgba(255, 255, 255, 0.52)),
     linear-gradient(38deg, rgba(241, 118, 22, 0.18), transparent 36%, rgba(63, 127, 128, 0.18)),
-    linear-gradient(160deg, rgba(8, 40, 67, 0.1), transparent 38%);
+    linear-gradient(160deg, rgba(58, 21, 78, 0.1), transparent 38%);
 }
 
 .hero::before {
@@ -184,7 +184,7 @@ button:disabled {
 .input-card > span,
 .slider-grid span {
   margin: 0;
-  color: var(--orange);
+  color: #a8450a;
   font-size: 0.75rem;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -219,7 +219,7 @@ h2 {
 .subtitle {
   max-width: 690px;
   margin-bottom: 0;
-  color: #26394d;
+  color: #3f2a4f;
   font-size: clamp(1.06rem, 2vw, 1.28rem);
   line-height: 1.55;
 }
@@ -262,8 +262,8 @@ h2 {
   border-color: rgba(255, 255, 255, 0.38);
   background:
     linear-gradient(145deg, rgba(255, 255, 255, 0.2), transparent 38%),
-    linear-gradient(135deg, rgba(8, 40, 67, 0.98), rgba(18, 60, 88, 0.92));
-  box-shadow: 0 16px 34px rgba(8, 40, 67, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    linear-gradient(135deg, rgba(58, 21, 78, 0.98), rgba(90, 47, 116, 0.92));
+  box-shadow: 0 16px 34px rgba(58, 21, 78, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .ghost-action,
@@ -316,7 +316,7 @@ h2 {
   aspect-ratio: 141 / 200;
   object-fit: cover;
   border: 1px solid rgba(255, 255, 255, 0.72);
-  box-shadow: 0 34px 72px rgba(8, 40, 67, 0.28), 0 0 0 10px rgba(255, 255, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  box-shadow: 0 34px 72px rgba(58, 21, 78, 0.28), 0 0 0 10px rgba(255, 255, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
 .hero__cover a {
@@ -377,7 +377,7 @@ h2 {
   color: #fff;
   background:
     linear-gradient(145deg, rgba(255, 255, 255, 0.18), transparent 42%),
-    rgba(8, 40, 67, 0.9);
+    rgba(58, 21, 78, 0.9);
   border-color: rgba(255, 255, 255, 0.34);
 }
 
@@ -535,7 +535,7 @@ h2 {
 
 .glass-block p {
   margin: 12px 0 0;
-  color: #24364a;
+  color: #3f2a4f;
   font-size: 1.06rem;
   line-height: 1.6;
 }
@@ -798,7 +798,7 @@ input:focus {
   min-height: 42px;
   display: block;
   border-radius: 8px;
-  filter: drop-shadow(0 12px 24px rgba(8, 40, 67, 0.12));
+  filter: drop-shadow(0 12px 24px rgba(58, 21, 78, 0.12));
 }
 
 @media (max-width: 980px) {
